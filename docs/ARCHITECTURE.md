@@ -34,7 +34,7 @@ All seven native targets currently set `MACOSX_DEPLOYMENT_TARGET` to `12.0`. Swi
 
 `eul` build phases, in order:
 
-1. SwiftFormat script: `cd BuildTools`, `SDKROOT=macosx`, then `swift run -c release swiftformat "$SRCROOT"`
+1. SwiftFormat script: `cd BuildTools`, then `SDKROOT=$(xcrun --sdk macosx --show-sdk-path) swift run -c release swiftformat "$SRCROOT"`
 2. Sources
 3. Frameworks (`Localize_Swift`, `SwiftyJSON`, `LaunchAtLogin`, `SystemKit`, `SharedLibrary`)
 4. Resources, including `SelfUpdate.app`
