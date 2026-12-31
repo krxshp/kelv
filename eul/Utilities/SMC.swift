@@ -479,6 +479,9 @@ public enum TemperatureSensors {
     // Via powermetrics(1)
     public static let CPU_0_DIE = TemperatureSensor(name: "CPU_0_DIE",
                                                     code: FourCharCode(fromStaticString: "TC0F"))
+    // Observed on the Kelv M4 Pro probe: TfC0 tracked HID PMU tdie average.
+    public static let CPU_TFC0 = TemperatureSensor(name: "CPU_TFC0",
+                                                   code: FourCharCode(fromStaticString: "TfC0"))
     public static let CPU_0_DIODE = TemperatureSensor(name: "CPU_0_DIODE",
                                                       code: FourCharCode(fromStaticString: "TC0D"))
     public static let CPU_0_HEATSINK = TemperatureSensor(name: "CPU_0_HEATSINK",
@@ -545,6 +548,7 @@ public enum TemperatureSensors {
     public static let all = [AMBIENT_AIR_0.code: AMBIENT_AIR_0,
                              AMBIENT_AIR_1.code: AMBIENT_AIR_1,
                              CPU_0_DIE.code: CPU_0_DIE,
+                             CPU_TFC0.code: CPU_TFC0,
                              CPU_0_DIODE.code: CPU_0_DIODE,
                              CPU_0_HEATSINK.code: CPU_0_HEATSINK,
                              CPU_0_PROXIMITY.code: CPU_0_PROXIMITY,
