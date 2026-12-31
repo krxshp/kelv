@@ -79,7 +79,7 @@ Telemetry sources observed in code:
 | CPU | SystemKit `usageCPU()` | Display uses `N/A` when usage is missing. History is already suffix-bounded to 10 samples. |
 | Memory | SystemKit `System.memoryUsage()` | Used = app + wired + compressed. Not yet compared with Activity Monitor. |
 | GPU | `system_profiler SPDisplaysDataType -xml` plus IOKit accelerator statistics | Apple Silicon GPUs often lack `spdisplays_device-id`. Missing stats currently become empty or zero history, not an explicit unavailable state. |
-| Sensors | Vendored SMCKit talking to `AppleSMC` | `SMCKeyInfoData.dataSize` is `IOByteCount`. On this arm64 Mac, `IOByteCount` is 8 bytes. A matching layout probe measured `SMCParamStruct` stride 88 with `IOByteCount`, and 80 with `UInt32`. SMCKit requires 80. This is a layout finding, not a runtime sensor reading. |
+| Sensors | Vendored SMCKit talking to `AppleSMC` | Inherited `SMCKeyInfoData.dataSize` was `IOByteCount`. On this arm64 Mac that made `SMCParamStruct` stride 88. Issue #36 restores `UInt32` so the stride is 80. That is a layout fix, not a runtime sensor reading. |
 | Temperature display | `SmcControl` looks up `CPU_0_DIE`, `CPU_0_PROXIMITY`, `GPU_0_PROXIMITY` | Failed sensor reads currently store `0`. |
 | Battery | IOKit power sources | No-battery Macs are untested. |
 | Disk | Sum of `/Volumes` entries when no disk is selected | APFS shared-container behavior is unverified. |
