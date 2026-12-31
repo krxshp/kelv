@@ -1,6 +1,6 @@
 # Apple Silicon SMC sensor probe
 
-This note records headless SMC and HID checks on the Kelv baseline Mac after the 80-byte layout restore and the `flt` temperature fallback. The app was not launched. No CPU or GPU key rename is applied from these notes.
+This note records headless SMC and HID checks on the Kelv baseline Mac after the 80-byte layout restore and the `flt` temperature fallback. The app was not launched. CPU display may fall back to `TfC0` on this evidence. No GPU key rename is applied.
 
 Related issues: #36, #12. Related pull requests: #47, #48.
 
@@ -58,7 +58,7 @@ After 20 seconds of CPU load:
 
 ## What this does not decide
 
-- No Apple Silicon CPU or GPU key is selected for display.
+- CPU display falls back to `TfC0` only when `CPU_0_DIE` is missing. GPU keys stay unmapped.
 - HID event reads stay out of the app.
 - Unavailable sensors still store `0` on a failed refresh. That remains #13.
 - One load run on one M4 Pro is not a general Apple Silicon map.
