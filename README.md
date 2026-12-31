@@ -54,7 +54,7 @@ xcodebuild -project eul.xcodeproj -scheme eul \
   -jobs 4 CODE_SIGNING_ALLOWED=NO build
 ```
 
-The Xcode project, target and executable still use the original `eul` name. An unsigned build compiles the app, but widgets and some sensor features may require signing. The original app listed macOS 10.15 as its minimum; Kelv's supported versions will be documented once builds and runtime behavior are verified. This older project may need fixes before it builds with a current Xcode.
+The Xcode project, target and executable still use the original `eul` name. An unsigned build compiles the app and widgets. Widget loading, some sensor features and signed distribution still need a later check. The project deployment target is macOS 12.0. Kelv's supported versions will be documented after runtime behavior is verified. See [docs/BUILD.md](docs/BUILD.md) for the current unsigned Xcode build.
 
 Signed releases and a Homebrew cask are planned after the first stable version. If you just need the original app, use [eul's releases](https://github.com/gao-sun/eul/releases).
 
