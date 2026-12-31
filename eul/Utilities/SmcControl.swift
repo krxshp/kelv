@@ -17,7 +17,10 @@ class SmcControl: Refreshable {
     var fans: [FanData] = []
     var tempUnit: TemperatureUnit = .celius
     var cpuDieTemperature: Double? {
-        sensors.first(where: { $0.sensor.name == "CPU_0_DIE" })?.temp
+        if let die = sensors.first(where: { $0.sensor.name == "CPU_0_DIE" })?.temp {
+            return die
+        }
+        return sensors.first(where: { $0.sensor.name == "CPU_TFC0" })?.temp
     }
 
     var cpuProximityTemperature: Double? {
