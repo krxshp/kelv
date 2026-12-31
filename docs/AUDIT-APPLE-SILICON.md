@@ -14,7 +14,7 @@ Kelv baseline used for comparison:
 
 | Item | Value |
 | --- | --- |
-| Kelv `master` | `10a4a709e11653d81ccb9e1a2570ff0e71ad6384` (`Merge pull request #42`) |
+| Kelv `master` | `409e9f2a45f6dec0e04f79b725418fc88239aa9d` (`Merge pull request #43`) |
 | Upstream pin | `b5c3bd0a5be2679ca7e22da676be5ac73e300f4a` |
 | Already applied from #276 | `MACOSX_DEPLOYMENT_TARGET = 12.0` on every target, in [#34](https://github.com/krxshp/kelv/issues/34) / [PR #39](https://github.com/krxshp/kelv/pull/39). SwiftFormat `SDKROOT=$(xcrun --sdk macosx --show-sdk-path)`, in [#35](https://github.com/krxshp/kelv/issues/35) / [PR #41](https://github.com/krxshp/kelv/pull/41). Credit: kevintsli. |
 | Still inherited | `SMCKeyInfoData.dataSize` as `IOByteCount`, SP78-only temperature reads, IOBluetooth / CoreBluetooth / bluetooth plist path, `kIOMasterPortDefault` |
