@@ -1,6 +1,6 @@
 # Audit of unreleased eul 1.6.3
 
-Read-only review of [gao-sun/eul#241](https://github.com/gao-sun/eul/pull/241) against Kelv `master` at `9eb4935b2f9aa982613ef4ba1d55a0e17a1441c8` (31 December 2026). This issue records findings only. The upstream patch was not applied.
+Read-only review of [gao-sun/eul#241](https://github.com/gao-sun/eul/pull/241) against Kelv `master` at `10a4a709e11653d81ccb9e1a2570ff0e71ad6384` (31 December 2026). This issue records findings only. The upstream patch was not applied.
 
 ## Source
 
@@ -34,13 +34,13 @@ SwiftFormat is MIT (`nicklockwood/SwiftFormat`). Pull request 241 only bumps the
 
 ## Changed files
 
-Current Kelv `master` still matches the upstream pin for four of the five files. `eul.xcodeproj/project.pbxproj` differs only because #34 raised every `MACOSX_DEPLOYMENT_TARGET` to 12.0. Pull request 241 does not touch deployment targets. `git apply --check` of the 241 diff succeeded on `9eb4935`.
+Current Kelv `master` still matches the upstream pin for four of the five files. `eul.xcodeproj/project.pbxproj` differs because #34 raised every `MACOSX_DEPLOYMENT_TARGET` to 12.0 and #35 set the SwiftFormat `SDKROOT` from `xcrun`. Pull request 241 touches neither of those lines. `git apply --check` of the 241 diff succeeded on `10a4a70`.
 
 | File | 241 change | Kelv `master` now |
 | --- | --- | --- |
 | `BuildTools/Package.resolved` | SwiftFormat `0.48.4` (`872e7034f54aeee3f20acf790ecc13e1383f7360`) to `0.49.2` (`415c08ce2d63ff8bca95228939c92375882ea538`) | Still `0.48.4` |
 | `BuildTools/Package.swift` | `from: "0.48.4"` to `from: "0.49.2"` | Still `0.48.4` |
-| `eul.xcodeproj/project.pbxproj` | `LastUpgradeCheck` 1220 to 1320. Adds `CODE_SIGN_IDENTITY = "-"` to SelfUpdate Debug and Release. | `LastUpgradeCheck` still 1220. SelfUpdate still has no `CODE_SIGN_IDENTITY`. Deployment targets are 12.0. |
+| `eul.xcodeproj/project.pbxproj` | `LastUpgradeCheck` 1220 to 1320. Adds `CODE_SIGN_IDENTITY = "-"` to SelfUpdate Debug and Release. | `LastUpgradeCheck` still 1220. SelfUpdate still has no `CODE_SIGN_IDENTITY`. Deployment targets are 12.0. SwiftFormat `SDKROOT` now comes from `xcrun`. |
 | `eul.xcodeproj/xcshareddata/xcschemes/eul.xcscheme` | `LastUpgradeVersion` 1220 to 1320 | Still 1220 |
 | `eul/Utilities/SMC.swift` | Replaces `assert(MemoryLayout<SMCParamStruct>.stride == 80, ...)` with a throwing guard and adds `SMCError.paramStructSizeMismatched` | Still uses `assert`. `SMCKeyInfoData.dataSize` is still `IOByteCount`. |
 
@@ -66,21 +66,21 @@ Pull request 241 does not change `dataSize` from `IOByteCount` to `UInt32`. It d
 
 | Other work | Overlap with 241 | Note |
 | --- | --- | --- |
-| Kelv `master` | Same five files as the pin, except deployment targets in `project.pbxproj` | 241 still applies cleanly. Nothing from 241 is already present. |
+| Kelv `master` | Same five files as the pin, except deployment targets and the SwiftFormat script in `project.pbxproj` | 241 still applies cleanly. Nothing from 241 is already present. |
 | [#276](https://github.com/gao-sun/eul/pull/276) (kevintsli) | Same `SMC.swift`, `project.pbxproj` and `eul.xcscheme` | Changes `dataSize` to `UInt32`. Keeps the original `assert`. Sets `LastUpgradeCheck` and `LastUpgradeVersion` to 2640. Also changes the SwiftFormat script, deployment targets, Bluetooth, and `kIOMainPortDefault`. |
 | [#275](https://github.com/gao-sun/eul/pull/275) (nastarynaz) | Same `SMC.swift` and `project.pbxproj` | Changes `dataSize` to `UInt32` and adds Apple Silicon keys and `flt` decoding. Leaves the `assert` in place. |
 | [#282](https://github.com/gao-sun/eul/pull/282) (matthewcorven) | Same `SMC.swift` and `project.pbxproj` as #275 | Continues #275. Same SMC layout change. |
 | [#273](https://github.com/gao-sun/eul/pull/273), [#278](https://github.com/gao-sun/eul/pull/278) (lydd2024) | `project.pbxproj` only | Adds Apple Silicon source files. Does not include the 241 size-check or SwiftFormat bump. |
 | [#281](https://github.com/gao-sun/eul/pull/281) (sclarkca) | `project.pbxproj` only | Compatibility and UI fixes. No 241 hunks. |
 | Kelv #34 / #39 | `project.pbxproj` | Deployment target only. Already merged. Independent of 241. |
-| Kelv #35 | SwiftFormat build phase | 241 bumps the formatter version and leaves `SDKROOT=macosx` unchanged. |
+| Kelv #35 / #41 | SwiftFormat build phase | Already merged. The script now resolves the SDK path. 241 bumps the formatter version and would leave that script alone. |
 | Kelv #36 | SMC layout | 241 keeps the size check, then needs the 80-byte struct. #36 is the layout fix. |
 
 Do not cherry-pick 241 together with #275, #276 or #282. Those later pull requests already edit `SMC.swift` and the project file, and they take a different SMC path.
 
 ## Test results
 
-Environment: macOS 27.0 (26A428), Xcode 27.3 (27C47), Apple M4 Pro, arm64. No GUI launch. No `xcodebuild` in this issue. The current default-branch build still stops in the SwiftFormat phase after #34, as recorded on #34 and #35.
+Environment: macOS 27.0 (26A428), Xcode 27.3 (27C47), Apple M4 Pro, arm64. No GUI launch. No `xcodebuild` in this issue. After #34 and #35, issue #35 recorded that an unsigned Debug build of current `master` succeeded. That result is independent of pull request 241.
 
 Kelv has no unit test target.
 
@@ -91,7 +91,7 @@ gh pr diff 241 --repo gao-sun/eul > /tmp/kelv-audit-163-pr241.diff
 git apply --check /tmp/kelv-audit-163-pr241.diff
 ```
 
-Result: success on `9eb4935`. The patch was not applied.
+Result: success on `10a4a70`. The patch was not applied.
 
 ### Layout probe
 
@@ -119,7 +119,7 @@ The pull request claim that this change makes eul runnable on Apple Silicon is n
 
 ### Checks not run
 
-- Unsigned `xcodebuild` of current `master` or of a tree with 241 applied
+- Unsigned `xcodebuild` in this issue, including a tree with 241 applied
 - SwiftFormat 0.49.2 or 0.64.8
 - Runtime SMC reads, fans, or widgets
 - Signed SelfUpdate with `CODE_SIGN_IDENTITY = "-"`
@@ -129,7 +129,7 @@ The pull request claim that this change makes eul runnable on Apple Silicon is n
 Do not adopt pull request 241 as a whole.
 
 1. **Throwing 80-byte check.** Worth taking later, after #36 makes `MemoryLayout<SMCParamStruct>.stride` equal 80 on arm64. Keep `assert` or replace it with the throw at that time. Credit gao-sun and keep the beltex notice. Do not take the throw first: on current `master` it would fail every SMC call.
-2. **SwiftFormat 0.49.2.** Do not take this bump. It is a January 2022 pin. The current SwiftFormat release on 31 December 2026 is 0.64.8. The present build failure is `SDKROOT=macosx` in the script phase, which 241 does not fix. Review formatter version separately under #35 if needed.
+2. **SwiftFormat 0.49.2.** Do not take this bump. It is a January 2022 pin. The current SwiftFormat release on 31 December 2026 is 0.64.8. Issue #35 already fixed the script `SDKROOT` path without changing the formatter version. Review a later formatter bump separately if needed.
 3. **`LastUpgradeCheck` / `LastUpgradeVersion` 1320.** Skip. This is Xcode project metadata from 2022. It does not fix current Xcode. #276 proposes 2640, which can be reviewed with later project-file work.
 4. **SelfUpdate `CODE_SIGN_IDENTITY = "-"`.** Do not take it now. Other targets still use `Apple Development` or an empty identity. Unsigned Kelv builds already pass `CODE_SIGNING_ALLOWED=NO`. Revisit only if a signed SelfUpdate build needs an explicit ad-hoc identity.
 
