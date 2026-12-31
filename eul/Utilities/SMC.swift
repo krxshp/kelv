@@ -103,6 +103,13 @@ extension Double {
         let sign = bytes.0 & 0x80 == 0 ? 1.0 : -1.0
         self = sign * Double(bytes.0 & 0x7F) // AND to mask sign bit
     }
+
+    init(fromFLT bytes: FLT) {
+        let byteArray: [UInt8] = [bytes.0, bytes.1, bytes.2, bytes.3]
+        var resultValue: Float = 0.0
+        memcpy(&resultValue, byteArray, 4)
+        self = Double(resultValue)
+    }
 }
 
 // Thanks to Airspeed Velocity for the great idea!
@@ -593,9 +600,15 @@ public extension SMCKit {
     static func temperature(_ sensorCode: FourCharCode,
                             unit: TemperatureUnit = .celius) throws -> Double
     {
-        let data = try readData(SMCKey(code: sensorCode, info: DataTypes.SP78))
-
-        let temperatureInCelius = Double(fromSP78: (data.0, data.1))
+        let temperatureInCelius: Double
+        do {
+            let data = try readData(SMCKey(code: sensorCode, info: DataTypes.SP78))
+            temperatureInCelius = Double(fromSP78: (data.0, data.1))
+        } catch SMCError.unknown(kIOReturn: 0, SMCResult: 135) {
+            // Apple Silicon keys on this Mac report type `flt ` and reject an SP78 read with SMC result 135.
+            let data = try readData(SMCKey(code: sensorCode, info: DataTypes.FLT))
+            temperatureInCelius = Double(fromFLT: (data.0, data.1, data.2, data.3))
+        }
 
         switch unit {
         case .celius:
