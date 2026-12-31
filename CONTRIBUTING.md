@@ -9,13 +9,22 @@ Thanks for helping make Kelv better. Bug reports, compatibility reports, transla
 - Report bugs and compatibility problems here in [krxshp/kelv](https://github.com/krxshp/kelv/issues), not in the original eul repository.
 - Do not post credentials, signing certificates or personal information.
 
+## Branches
+
+Long-lived branches are `main`, `beta`, and `dev`. `main` is the default branch.
+
+- Feature branches start from `dev` and open pull requests into `dev`.
+- `dev` is promoted to `beta` by pull request.
+- `beta` is promoted to `main` by pull request.
+- `main`, `beta`, and `dev` are protected. Changes land through pull requests, and force pushes and deletion are blocked.
+
 ## Development
 
 1. Create an issue, or pick an existing one, for a single reviewable change.
-2. Create a branch from the latest `master`, for example `fix/12-memory-sampling`.
+2. Create a branch from the latest `dev`, for example `fix/12-memory-sampling`.
 3. Make small, focused commits and push them regularly.
 4. Build with the command in the [README](README.md#install-and-build) and run any relevant tests.
-5. Open a pull request against `krxshp/kelv:master` with `Closes #N` in the description.
+5. Open a pull request against `krxshp/kelv:dev` with `Closes #N` in the description.
 
 If you did not have an issue before discovering a small fix, you can file one and link it from the pull request.
 
