@@ -90,7 +90,7 @@ The MIT License
 Copyright (C) 2014-2017  beltex <https://beltex.github.io>
 ```
 
-Keep that copyright notice. `SMCKit.open()` matches the `AppleSMC` IOKit service. `SmcControl` calls `SMCKit.open()`, `allKnownTemperatureSensors()`, `fanCount()`, `temperature(_:unit:)`, fan speed readers and `SMCKit.close()`. Failed temperature reads currently store `0`. `SMCParamStruct` documents that the size must be 80 bytes, and `SMCKeyInfoData.dataSize` is typed as `IOByteCount`.
+Keep that copyright notice. `SMCKit.open()` matches the `AppleSMC` IOKit service. `SmcControl` calls `SMCKit.open()`, `allKnownTemperatureSensors()`, `fanCount()`, `temperature(_:unit:)`, fan speed readers and `SMCKit.close()`. Failed temperature reads currently store `0`. `SMCParamStruct` documents that the size must be 80 bytes. `SMCKeyInfoData.dataSize` is `UInt32` so the struct stays 80 bytes on arm64, where `IOByteCount` is 8 bytes.
 
 ## Call flow
 
