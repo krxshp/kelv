@@ -14,10 +14,11 @@ Kelv baseline used for comparison:
 
 | Item | Value |
 | --- | --- |
-| Kelv `master` | `9eb4935b2f9aa982613ef4ba1d55a0e17a1441c8` (`Merge pull request #39`) |
+| Kelv `master` | `10a4a709e11653d81ccb9e1a2570ff0e71ad6384` (`Merge pull request #42`) |
 | Upstream pin | `b5c3bd0a5be2679ca7e22da676be5ac73e300f4a` |
-| Already applied from #276 | `MACOSX_DEPLOYMENT_TARGET = 12.0` on every target, in [#34](https://github.com/krxshp/kelv/issues/34) / [PR #39](https://github.com/krxshp/kelv/pull/39). Credit: kevintsli. |
-| Still inherited | SwiftFormat `SDKROOT=macosx`, `SMCKeyInfoData.dataSize` as `IOByteCount`, SP78-only temperature reads, IOBluetooth / CoreBluetooth / bluetooth plist path, `kIOMasterPortDefault` |
+| Already applied from #276 | `MACOSX_DEPLOYMENT_TARGET = 12.0` on every target, in [#34](https://github.com/krxshp/kelv/issues/34) / [PR #39](https://github.com/krxshp/kelv/pull/39). SwiftFormat `SDKROOT=$(xcrun --sdk macosx --show-sdk-path)`, in [#35](https://github.com/krxshp/kelv/issues/35) / [PR #41](https://github.com/krxshp/kelv/pull/41). Credit: kevintsli. |
+| Still inherited | `SMCKeyInfoData.dataSize` as `IOByteCount`, SP78-only temperature reads, IOBluetooth / CoreBluetooth / bluetooth plist path, `kIOMasterPortDefault` |
+| Compile note from #35 | [PR #41](https://github.com/krxshp/kelv/pull/41) records that an unsigned Debug build succeeded after the SDK path fix. Remaining warnings include deprecated `kIOMasterPortDefault`. That compile result is not a sensor, widget or menu-bar result. |
 
 Author claims in pull request descriptions and third-party comments are recorded as claims. This audit did not launch the app, read sensors, or run widgets. A layout or compile finding is not a runtime sensor result.
 
@@ -63,11 +64,11 @@ Public comments on #276 include a third-party report from BEgilson that the `UIn
 Disposition:
 
 1. Deployment target 12.0 is already in Kelv via #34. Do not redo it. Keep the kevintsli credit already recorded there.
-2. Next adopt only the SwiftFormat SDK path, matching [#35](https://github.com/krxshp/kelv/issues/35). Credit kevintsli.
-3. Keep user-script sandboxing as its own later check if the SwiftFormat phase still fails after the SDK path is fixed. Issue #35 already asks for that review.
-4. Leave Xcode recommended-setting churn, scheme upgrade stamps and the embed-phase rename out of the first compile fix unless a current Xcode build requires a specific setting.
-5. Treat `kIOMainPortDefault` as a remaining compile candidate for [#10](https://github.com/krxshp/kelv/issues/10) if the compiler rejects `kIOMasterPortDefault`. After the 12.0 target, the availability fallback in `IOHelper.swift` is unnecessary. Prefer a direct `kIOMainPortDefault` if that rename is needed.
-6. Do not mix AutoUpdate API cleanup into the SDKROOT fix. The inherited updater feed is a later Kelv issue.
+2. The SwiftFormat SDK path is already in Kelv via #35 / PR #41. Do not redo it. Keep the kevintsli credit already recorded there.
+3. Do not take `ENABLE_USER_SCRIPT_SANDBOXING = NO` now. The unsigned build in PR #41 succeeded without that change.
+4. Leave Xcode recommended-setting churn, scheme upgrade stamps and the embed-phase rename out of the next compile fix unless a current Xcode build requires a specific setting.
+5. Treat `kIOMainPortDefault` as a remaining compile candidate for [#10](https://github.com/krxshp/kelv/issues/10). PR #41 already records a deprecation warning for `kIOMasterPortDefault`. After the 12.0 target, the availability fallback in `IOHelper.swift` is unnecessary. Prefer a direct `kIOMainPortDefault` if that rename is needed.
+6. Do not mix AutoUpdate API cleanup into the remaining compile work. The inherited updater feed is a later Kelv issue.
 
 ### 276-B. SMC layout
 
@@ -239,7 +240,7 @@ Author: sclarkca. Head: `9f5bc330a7d2ff573b9250af1d99296d8e4865c0`.
 
 Do not copy `CLAUDE.md`. It is agent guidance, not a compatibility fix.
 
-Do not take the #281 SwiftFormat edit in place of #276. Removing `SDKROOT=macosx` is weaker than resolving the SDK path, and #35 already names the #276 `xcrun` approach.
+Do not take the #281 SwiftFormat edit. Kelv already adopted the #276 `xcrun` SDK path in #35. Removing `SDKROOT=macosx` without resolving the SDK path is the weaker change.
 
 Later, one issue at a time, after a compile:
 
@@ -259,14 +260,14 @@ This audit did not validate APFS capacity, network wrap, widget appearance or st
 | Area | #273 | #275 | #276 | #281 | Smallest take |
 | --- | --- | --- | --- | --- | --- |
 | Deployment target | Unchanged | Mixed 11.0 and 26.0 | All targets 12.0 | Unchanged | Already adopted from #276 in #34 |
-| SwiftFormat `SDKROOT` | Script replaced with `exit 0` | Script replaced with `exit 0` | `xcrun --sdk macosx --show-sdk-path` | Line removed, no SDK path | #276, issue #35 |
-| User-script sandbox | Unchanged | Unchanged | `ENABLE_USER_SCRIPT_SANDBOXING = NO` | Unchanged | Only if #35 still fails |
+| SwiftFormat `SDKROOT` | Script replaced with `exit 0` | Script replaced with `exit 0` | `xcrun --sdk macosx --show-sdk-path` | Line removed, no SDK path | Already adopted from #276 in #35 |
+| User-script sandbox | Unchanged | Unchanged | `ENABLE_USER_SCRIPT_SANDBOXING = NO` | Unchanged | Leave unchanged. #35 built without it |
 | Development team | Changes team | Changes team | Keeps `M8G2RFZVFV` | Unchanged | Keep upstream team |
 | SMC 80-byte layout | Skips SMC on `arm64` | `UInt32` | `UInt32` | Unchanged | #276 layout slice, issue #36 |
 | Temperature format | IOHID, no SMC | SP78 then FLT on any error | SP78 then FLT on result 135 | Unchanged | #276 first, then review #275 helpers and keys |
 | Apple Silicon sensor source | Private IOHID | SMC keys `Tp09`/`Tp0T`/`Tp05`/`Tg05` | Existing SMC names plus `flt` | Unchanged | SMC path first. IOHID only if SMC remains unusable |
 | GPU without `device-id` | Synthetic id, usage default 0 | Model name, usage default 0 | Unchanged | Unchanged | Later #15. No zero default |
-| `kIOMainPortDefault` | Unchanged | Unchanged | Yes | Unchanged | Only if compile requires it |
+| `kIOMainPortDefault` | Unchanged | Unchanged | Yes | Unchanged | Next compile candidate for #10 after the PR #41 deprecation warning |
 | Bluetooth | Unchanged | Unchanged | `system_profiler` rewrite | Unchanged | #276 rewrite alone, issue #20 |
 | Network top | Unchanged | Unchanged | Off-main `nettop` plus ranking change | Unchanged | Threading first, ranking later |
 | Network sample / regex / disk | Unchanged | Unchanged | Unchanged | Yes | #281 or #280, one slice each |
@@ -279,17 +280,16 @@ This audit did not validate APFS capacity, network wrap, widget appearance or st
 
 ## Smallest compatibility sequence
 
-Start from current Kelv `master`, where the #276 deployment target is already present.
+Start from current Kelv `master`, where the #276 deployment target and SwiftFormat SDK path are already present.
 
-1. Build script: adopt only the #276 SwiftFormat SDK path for #35. Credit kevintsli. If the phase then fails on sandboxing, review `ENABLE_USER_SCRIPT_SANDBOXING` as its own change.
-2. Remaining compile: #10. Candidates from #276 are `kIOMainPortDefault` and any AutoUpdate API error. Do not bring Bluetooth, sensors or UI into that issue.
-3. SMC layout: #36, #276 `UInt32` slice. Keep the 80-byte assertion. Do not add `flt` or new keys here.
-4. Sensor access: #12. First try #276 `flt` fallback on SMCResult 135. Then review #275 key names against an independent source. Use #273 IOHID only if that SMC path cannot produce usable readings. Record unavailable sensors instead of storing `0` ([#13](https://github.com/krxshp/kelv/issues/13)).
-5. GPU: #15, choosing between #273 and #275 detection after a measured sample. Do not default missing usage to 0.
-6. Bluetooth: #20, #276 rewrite alone, with the GATT battery regression recorded.
-7. Network: #19. First #276 `nettop` threading if measurement shows a main-thread stall. Then #281 wrap, timeout and interface filter as separate patches. Then consider the #276 totals-versus-speed display change.
-8. Disk and splitter: #18, #280 / #281 disk and regex slices, after APFS checks.
-9. Later and separate: #275 color picker, #273 per-core UI, #275 uptime days, #281 appearance and widgets, #275 AppDelegate work items, Shell pipe cleanup.
+1. Remaining compile: #10. The next #276 candidate is `kIOMainPortDefault`, matching the deprecation warning recorded in PR #41. Keep any AutoUpdate API error in the same remaining-compile issue only if the compiler requires it. Do not bring Bluetooth, sensors or UI into that issue.
+2. SMC layout: #36, #276 `UInt32` slice. Keep the 80-byte assertion. Do not add `flt` or new keys here.
+3. Sensor access: #12. First try #276 `flt` fallback on SMCResult 135. Then review #275 key names against an independent source. Use #273 IOHID only if that SMC path cannot produce usable readings. Record unavailable sensors instead of storing `0` ([#13](https://github.com/krxshp/kelv/issues/13)).
+4. GPU: #15, choosing between #273 and #275 detection after a measured sample. Do not default missing usage to 0.
+5. Bluetooth: #20, #276 rewrite alone, with the GATT battery regression recorded.
+6. Network: #19. First #276 `nettop` threading if measurement shows a main-thread stall. Then #281 wrap, timeout and interface filter as separate patches. Then consider the #276 totals-versus-speed display change.
+7. Disk and splitter: #18, #280 / #281 disk and regex slices, after APFS checks.
+8. Later and separate: #275 color picker, #273 per-core UI, #275 uptime days, #281 appearance and widgets, #275 AppDelegate work items, Shell pipe cleanup.
 
 Do not cherry-pick any of the four pull requests wholesale.
 
@@ -297,7 +297,7 @@ Do not cherry-pick any of the four pull requests wholesale.
 
 These checks belong to the adoption issues. They were not run for this audit.
 
-- Headless unsigned build: `xcodebuild -project eul.xcodeproj -scheme eul -configuration Debug -jobs 4 CODE_SIGNING_ALLOWED=NO build`
+- Headless unsigned build: `xcodebuild -project eul.xcodeproj -scheme eul -configuration Debug -jobs 4 CODE_SIGNING_ALLOWED=NO build`. PR #41 already recorded a successful unsigned compile after the SDK path fix. Later adoption issues still need their own build.
 - After the layout change: `MemoryLayout<SMCParamStruct>.stride == 80` on arm64
 - After any sensor patch: compare a reading with an independent source. Do not treat a successful compile as sensor success.
 - After Bluetooth rewrite: connected-device list, batteries that `system_profiler` reports, and the documented GATT regression
@@ -313,6 +313,7 @@ These checks belong to the adoption issues. They were not run for this audit.
 | Vendored SMCKit | beltex | https://github.com/beltex/SMCKit | MIT |
 | Xcode, SMC layout, `flt`, Bluetooth rewrite, `nettop` threading | kevintsli | https://github.com/gao-sun/eul/pull/276 | MIT via upstream |
 | Deployment target already in Kelv | kevintsli | #276, adopted in Kelv #34 / PR #39 | MIT via upstream |
+| SwiftFormat SDK path already in Kelv | kevintsli | #276, adopted in Kelv #35 / PR #41 | MIT via upstream |
 | SMC `flt` helpers, M-series keys, GPU fallbacks | nastarynaz | https://github.com/gao-sun/eul/pull/275 | MIT via upstream |
 | IOHID sensors and ARM GPU display | lydd2024 | https://github.com/gao-sun/eul/pull/273 | MIT via upstream |
 | Disk, regex, network wrap, widgets, status bar | sclarkca | https://github.com/gao-sun/eul/pull/281 and https://github.com/gao-sun/eul/pull/280 | MIT via upstream |
