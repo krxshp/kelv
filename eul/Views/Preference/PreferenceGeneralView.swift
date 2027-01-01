@@ -11,32 +11,18 @@ import SharedLibrary
 import SwiftUI
 
 final class LaunchAtLoginStore: ObservableObject {
-    enum Availability {
-        case unsupported
-        case available(isEnabled: Bool, requiresApproval: Bool)
-    }
-
-    @Published private(set) var availability: Availability = .unsupported
+    @Published private(set) var availability: LaunchAtLoginAvailability = .unsupported
 
     var isEnabled: Bool {
-        if case let .available(isEnabled, _) = availability {
-            return isEnabled
-        }
-        return false
+        availability.isEnabled
     }
 
     var requiresApproval: Bool {
-        if case let .available(_, requiresApproval) = availability {
-            return requiresApproval
-        }
-        return false
+        availability.requiresApproval
     }
 
     var isSupported: Bool {
-        if case .available = availability {
-            return true
-        }
-        return false
+        availability.isSupported
     }
 
     init() {
@@ -45,20 +31,24 @@ final class LaunchAtLoginStore: ObservableObject {
 
     func refresh() {
         guard #available(macOS 13, *) else {
-            availability = .unsupported
+            availability = LaunchAtLoginAvailability.from(osSupported: false, status: .notFound)
             return
         }
 
+        let status: LaunchAtLoginAvailability.RawServiceStatus
         switch SMAppService.mainApp.status {
         case .enabled:
-            availability = .available(isEnabled: true, requiresApproval: false)
+            status = .enabled
         case .requiresApproval:
-            availability = .available(isEnabled: true, requiresApproval: true)
-        case .notRegistered, .notFound:
-            availability = .available(isEnabled: false, requiresApproval: false)
+            status = .requiresApproval
+        case .notRegistered:
+            status = .notRegistered
+        case .notFound:
+            status = .notFound
         @unknown default:
-            availability = .available(isEnabled: false, requiresApproval: false)
+            status = .unknown
         }
+        availability = LaunchAtLoginAvailability.from(osSupported: true, status: status)
     }
 
     func setEnabled(_ enabled: Bool) {

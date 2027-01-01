@@ -36,6 +36,9 @@
 		EB2246D66A62B9D680F21001 /* Print.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C831368253DCF1F00914BB0 /* Print.swift */; };
 		EB2246D66A62B9D680F21002 /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C7DB6CE24E02F0600133B06 /* Shell.swift */; };
 		EB2246D66A62B9D680F21003 /* ShellAndTimerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21005 /* ShellAndTimerTests.swift */; };
+		EB2246D66A62B9D680F21101 /* LaunchAtLoginStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21104 /* LaunchAtLoginStatus.swift */; };
+		EB2246D66A62B9D680F21102 /* LaunchAtLoginStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21104 /* LaunchAtLoginStatus.swift */; };
+		EB2246D66A62B9D680F21103 /* LaunchAtLoginTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21105 /* LaunchAtLoginTests.swift */; };
 		62F2125925BBF5B700642EE8 /* TopStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62F2125825BBF5B700642EE8 /* TopStore.swift */; };
 		6C02715F25BD40EA006C54E6 /* SystemProfiler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C02715E25BD40EA006C54E6 /* SystemProfiler.swift */; };
 		6C02716325BD55C4006C54E6 /* String.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C02716225BD55C4006C54E6 /* String.swift */; };
@@ -393,6 +396,8 @@
 		EB2246D66A62B9D680F20F04 /* TopProcessParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopProcessParser.swift; sourceTree = "<group>"; };
 		EB2246D66A62B9D680F20F05 /* TopProcessParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopProcessParserTests.swift; sourceTree = "<group>"; };
 		EB2246D66A62B9D680F21005 /* ShellAndTimerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellAndTimerTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F21104 /* LaunchAtLoginStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginStatus.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F21105 /* LaunchAtLoginTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginTests.swift; sourceTree = "<group>"; };
 		EB2246D66A62B9D680F20806 /* KelvTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KelvTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		07580066265EA20F00D8ACB6 /* my */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = my; path = my.lproj/Localizable.strings; sourceTree = "<group>"; };
 		153727D22659346C006D94B3 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
@@ -663,6 +668,7 @@
 				EB2246D66A62B9D680F20E05 /* BluetoothParserTests.swift */,
 				EB2246D66A62B9D680F20F05 /* TopProcessParserTests.swift */,
 				EB2246D66A62B9D680F21005 /* ShellAndTimerTests.swift */,
+				EB2246D66A62B9D680F21105 /* LaunchAtLoginTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -888,6 +894,7 @@
 				EB2246D66A62B9D680F20D04 /* NetworkSampler.swift */,
 				EB2246D66A62B9D680F20E04 /* BluetoothParser.swift */,
 				EB2246D66A62B9D680F20F04 /* TopProcessParser.swift */,
+				EB2246D66A62B9D680F21104 /* LaunchAtLoginStatus.swift */,
 				6C1FA3FD24A7118000CA7F71 /* Info.swift */,
 				6C7DB6CE24E02F0600133B06 /* Shell.swift */,
 				6CAEED6424A62DF800C39597 /* SMC.swift */,
@@ -1457,6 +1464,8 @@
 				EB2246D66A62B9D680F21001 /* Print.swift in Sources */,
 				EB2246D66A62B9D680F21002 /* Shell.swift in Sources */,
 				EB2246D66A62B9D680F21003 /* ShellAndTimerTests.swift in Sources */,
+				EB2246D66A62B9D680F21102 /* LaunchAtLoginStatus.swift in Sources */,
+				EB2246D66A62B9D680F21103 /* LaunchAtLoginTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1565,6 +1574,7 @@
 				EB2246D66A62B9D680F20D01 /* NetworkSampler.swift in Sources */,
 				EB2246D66A62B9D680F20E01 /* BluetoothParser.swift in Sources */,
 				EB2246D66A62B9D680F20F01 /* TopProcessParser.swift in Sources */,
+				EB2246D66A62B9D680F21101 /* LaunchAtLoginStatus.swift in Sources */,
 				6C19253F256FEBE5006B0D73 /* LocalizedStringConvertible.swift in Sources */,
 				6C19253B256FE4ED006B0D73 /* CpuTextComponent.swift in Sources */,
 				6CDE6C7624F10C8000463114 /* StatusBarManager.swift in Sources */,
