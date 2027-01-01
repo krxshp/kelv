@@ -145,7 +145,15 @@ enum Info {
     }
 
     static func getActiveInterfaces() -> [String] {
-        shell("ifconfig")?.split(separator: "\n").map { String($0) }.reduce([InterfaceStatus]()) {
+        let counters = NetworkSampler.readInterfaceCounters()
+        if !counters.isEmpty {
+            return counters.values
+                .filter { $0.isActiveNonLoopback }
+                .map { $0.name }
+                .sorted()
+        }
+
+        return shell("ifconfig")?.split(separator: "\n").map { String($0) }.reduce([InterfaceStatus]()) {
             // new interface
             if !$1.hasPrefix("\t") {
                 guard let colonIndex = $1.firstIndex(of: ":") else {
@@ -166,40 +174,31 @@ enum Info {
         } ?? []
     }
 
-    static func getNetworkUsage(forDevice: String?, _ onData: @escaping (NetworkUsage, [NetworkPort], NetworkPort?) -> Void) {
-        // TO-DO: use Combine
+    static func getNetworkUsage(
+        forDevice: String?,
+        _ onData: @escaping (NetworkUsage, [NetworkPort], NetworkPort?, String) -> Void
+    ) {
         shellAsync("networksetup -listnetworkserviceorder") {
             let services = $0?.split(separator: "\n").map(String.init).compactMap(Info.findPort) ?? []
-            let activeInterfaces = Info.getActiveInterfaces()
+            let counters = NetworkSampler.readInterfaceCounters()
+            let activeInterfaces = counters.values
+                .filter { $0.isActiveNonLoopback }
+                .map { $0.name }
             let currentActivePort = services.first(where: { activeInterfaces.contains($0.device) })
 
             Print("network services order", services)
             Print("network active interfaces", activeInterfaces)
             Print("network current active interfaces", currentActivePort ?? "N/A")
 
-            var inBytes: UInt64?
-            var outBytes: UInt64?
-
             let device = forDevice ?? currentActivePort?.device ?? "en0"
-
-            if
-                let rows = shell("netstat -bI \(device)")?.split(separator: "\n").map({ String($0) }),
-                rows.count > 1
-            {
-                let headers = rows[0].splittedByWhitespace
-                let values = rows[1].splittedByWhitespace
-
-                if let raw = String.getValue(of: "ibytes", in: values, of: headers), let bytes = UInt64(raw) {
-                    inBytes = bytes
-                }
-
-                if let raw = String.getValue(of: "obytes", in: values, of: headers), let bytes = UInt64(raw) {
-                    outBytes = bytes
-                }
-            }
+            let sample = counters[device]
+            let usage = NetworkUsage(
+                inBytes: sample?.inBytes ?? 0,
+                outBytes: sample?.outBytes ?? 0
+            )
 
             DispatchQueue.main.async {
-                onData(NetworkUsage(inBytes: inBytes ?? 0, outBytes: outBytes ?? 0), services, currentActivePort)
+                onData(usage, services, currentActivePort, device)
             }
         }
     }
