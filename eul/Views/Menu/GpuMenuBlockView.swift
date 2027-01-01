@@ -29,7 +29,7 @@ struct GpuMenuBlockView: View {
                         .secondaryDisplayText()
                         .lineLimit(1)
                     Spacer()
-                    if let statistic = gpuStore.getStatustic(for: gpu) {
+                    if let statistic = gpuStore.getStatistic(for: gpu) {
                         if let coreClock = statistic.coreClock {
                             MenuInfoView(label: "core", text: toGHzString(coreClock))
                         }

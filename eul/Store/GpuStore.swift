@@ -21,7 +21,7 @@ class GpuStore: ObservableObject, Refreshable {
     @Published var usageHistory: [Double] = []
 
     var usageAverage: Double? {
-        let stats = gpus.compactMap { getStatustic(for: $0) }
+        let stats = gpus.compactMap { getStatistic(for: $0) }
         guard stats.count > 0 else {
             return nil
         }
@@ -36,17 +36,42 @@ class GpuStore: ObservableObject, Refreshable {
     }
 
     var temperatureAverage: Double? {
-        let temps = gpus.compactMap { getStatustic(for: $0)?.temperature }
+        let temps = gpus.compactMap { getStatistic(for: $0)?.temperature }
         guard temps.count > 0 else {
             return nil
         }
         return temps.reduce(0) { $0 + $1 } / Double(temps.count)
     }
 
-    func getStatustic(for gpu: GPU) -> GPU.Statistic? {
-        gpuStatistics.first {
-            $0.pciMatch.lowercased().contains(gpu.deviceId.deletingPrefix("0x"))
+    func getStatistic(for gpu: GPU) -> GPU.Statistic? {
+        let candidates = gpuStatistics.map {
+            GPUStatistic(
+                pciMatch: $0.pciMatch,
+                model: $0.model,
+                ioClass: $0.ioClass,
+                usagePercentage: $0.usagePercentage,
+                temperature: $0.temperature,
+                coreClock: $0.coreClock,
+                memoryClock: $0.memoryClock
+            )
         }
+        guard let matched = GPUStatsParser.matchStatistic(
+            deviceId: gpu.deviceId,
+            model: gpu.model,
+            vendor: gpu.vendor,
+            in: candidates
+        ) else {
+            return nil
+        }
+        return GPU.Statistic(
+            pciMatch: matched.pciMatch,
+            model: matched.model,
+            ioClass: matched.ioClass,
+            usagePercentage: matched.usagePercentage,
+            temperature: matched.temperature,
+            coreClock: matched.coreClock,
+            memoryClock: matched.memoryClock
+        )
     }
 
     init() {
@@ -72,6 +97,8 @@ class GpuStore: ObservableObject, Refreshable {
         }
 
         gpuStatistics = GPU.getInfo() ?? []
-        usageHistory = (usageHistory + [usageAverage ?? 0]).suffix(LineChart.defaultMaxPointCount)
+        if let average = usageAverage {
+            usageHistory = (usageHistory + [average]).suffix(LineChart.defaultMaxPointCount)
+        }
     }
 }

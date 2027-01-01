@@ -20,7 +20,9 @@ struct GPU: Identifiable {
 
 extension GPU {
     struct Statistic {
-        var pciMatch: String
+        var pciMatch: String?
+        var model: String?
+        var ioClass: String?
         var usagePercentage: Int
         var temperature: Double?
         var coreClock: Int?
@@ -30,20 +32,15 @@ extension GPU {
 
 extension GPU {
     static func getGPUs() -> [GPU]? {
-        guard let data = shellData(["system_profiler SPDisplaysDataType -xml"]) else {
+        guard
+            let data = shellData(["system_profiler SPDisplaysDataType -xml"]),
+            let descriptors = GPUStatsParser.parseGPUs(from: data)
+        else {
             return nil
         }
 
-        let pListDecoder = PropertyListDecoder()
-        guard let plistArray = try? pListDecoder.decode(SystemProfilerPlistArray.self, from: data) else {
-            return nil
-        }
-
-        return plistArray.first?.items.compactMap {
-            guard $0.isGPU, let deviceId = $0.deviceId else {
-                return nil
-            }
-            return GPU(deviceId: deviceId, model: $0.model, vendor: $0.vendor)
+        return descriptors.map {
+            GPU(deviceId: $0.deviceId, model: $0.model, vendor: $0.vendor)
         }
     }
 
@@ -54,23 +51,21 @@ extension GPU {
             return nil
         }
 
-        return propertyList.compactMap {
-            guard
-                let pciMatch = $0["IOPCIMatch"] as? String ?? $0["IOPCIPrimaryMatch"] as? String,
-                let statistics = $0["PerformanceStatistics"] as? [String: Any],
-                let usagePercentage = statistics["Device Utilization %"] as? Int ?? statistics["GPU Activity(%)"] as? Int
-            else {
-                return nil
-            }
+        let dicts = propertyList.compactMap { $0 as? [String: Any] }
+        let parsed = GPUStatsParser.parseStatistics(
+            from: dicts,
+            smcTemperature: SmcControl.shared.gpuProximityTemperature
+        )
 
-            Print("📊 statistics", statistics)
-
-            return Statistic(
-                pciMatch: pciMatch,
-                usagePercentage: usagePercentage,
-                temperature: statistics["Temperature(C)"] as? Double ?? SmcControl.shared.gpuProximityTemperature,
-                coreClock: statistics["Core Clock(MHz)"] as? Int,
-                memoryClock: statistics["Memory Clock(MHz)"] as? Int
+        return parsed.map {
+            Statistic(
+                pciMatch: $0.pciMatch,
+                model: $0.model,
+                ioClass: $0.ioClass,
+                usagePercentage: $0.usagePercentage,
+                temperature: $0.temperature,
+                coreClock: $0.coreClock,
+                memoryClock: $0.memoryClock
             )
         }
     }
