@@ -17,28 +17,26 @@ struct DiskList {
 
     struct Disk: Identifiable {
         let name: String
+        let path: String
         let size: UInt64
         let freeSize: UInt64
         let isEjectable: Bool
+        let isRoot: Bool
 
         var id: String {
-            name
+            path
         }
 
         var sizeString: String {
-            return ByteUnit(size, kilo: 1000).readable
+            ByteUnit(size, kilo: 1000).readable
         }
 
         var freeSizeString: String {
-            return ByteUnit(freeSize, kilo: 1000).readable
+            ByteUnit(freeSize, kilo: 1000).readable
         }
 
         var usedSizeString: String {
-            return ByteUnit(size - freeSize, kilo: 1000).readable
-        }
-
-        var path: String {
-            pathForName(name)
+            ByteUnit(DiskUsageCalculator.usedBytes(size: size, freeSize: freeSize), kilo: 1000).readable
         }
     }
 
