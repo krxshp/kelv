@@ -6,14 +6,73 @@
 //  Copyright © 2020 Gao Sun. All rights reserved.
 //
 
-import LaunchAtLogin
+import ServiceManagement
 import SharedLibrary
 import SwiftUI
-import SwiftyJSON
+
+final class LaunchAtLoginStore: ObservableObject {
+    @Published private(set) var availability: LaunchAtLoginAvailability = .unsupported
+
+    var isEnabled: Bool {
+        availability.isEnabled
+    }
+
+    var requiresApproval: Bool {
+        availability.requiresApproval
+    }
+
+    var isSupported: Bool {
+        availability.isSupported
+    }
+
+    init() {
+        refresh()
+    }
+
+    func refresh() {
+        guard #available(macOS 13, *) else {
+            availability = LaunchAtLoginAvailability.from(osSupported: false, status: .notFound)
+            return
+        }
+
+        let status: LaunchAtLoginAvailability.RawServiceStatus
+        switch SMAppService.mainApp.status {
+        case .enabled:
+            status = .enabled
+        case .requiresApproval:
+            status = .requiresApproval
+        case .notRegistered:
+            status = .notRegistered
+        case .notFound:
+            status = .notFound
+        @unknown default:
+            status = .unknown
+        }
+        availability = LaunchAtLoginAvailability.from(osSupported: true, status: status)
+    }
+
+    func setEnabled(_ enabled: Bool) {
+        guard #available(macOS 13, *) else {
+            return
+        }
+
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+        } catch {
+            print("Unable to update launch at login status", error.localizedDescription)
+        }
+
+        refresh()
+    }
+}
 
 extension Preference {
     struct GeneralView: View {
-        @ObservedObject var launchAtLogin = LaunchAtLogin.observable
+        @StateObject private var launchAtLogin = LaunchAtLoginStore()
         @EnvironmentObject var preference: PreferenceStore
 
         var body: some View {
@@ -73,16 +132,23 @@ extension Preference {
                 Text("ui.upgrade_method.\(preference.upgradeMethod.rawValue).description".localized())
                     .secondaryDisplayText()
                     .padding(.bottom, 8)
-                Toggle(isOn: $launchAtLogin.isEnabled) {
+                Toggle(isOn: Binding(
+                    get: { launchAtLogin.isEnabled },
+                    set: { launchAtLogin.setEnabled($0) }
+                )) {
                     Text("ui.launch_at_login".localized())
                         .inlineSection()
                 }
+                .disabled(!launchAtLogin.isSupported)
                 Toggle(isOn: $preference.checkStatusItemVisibility) {
                     Text("ui.check_status_item_visibility".localized())
                         .inlineSection()
                 }
             }
             .padding(.vertical, 8)
+            .onAppear {
+                launchAtLogin.refresh()
+            }
         }
     }
 }
