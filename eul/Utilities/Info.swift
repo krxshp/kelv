@@ -34,7 +34,7 @@ enum Info {
         var currentCapacity = 0
         var maxCapacity = 0
         var currentCharge: Double {
-            Double(currentCapacity) / Double(maxCapacity)
+            maxCapacity > 0 ? Double(currentCapacity) / Double(maxCapacity) : .nan
         }
 
         var condition: BatteryEntry.BatteryCondition = .good

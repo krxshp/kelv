@@ -24,7 +24,7 @@ struct BatteryView: View {
             case .percentage:
                 return batteryStore.charge.percentageString
             case .mah:
-                return "\(batteryStore.capacity) mAh"
+                return batteryStore.isValid ? "\(batteryStore.capacity) mAh" : "N/A"
             case .timeRemaining:
                 return batteryStore.timeRemaining
             }
@@ -36,7 +36,7 @@ struct BatteryView: View {
             if config.showIcon {
                 BatteryIconView(
                     isCharging: batteryStore.io.isCharging,
-                    charge: batteryStore.charge,
+                    charge: batteryStore.charge.zeroOrAbove,
                     acPowered: batteryStore.acPowered
                 )
             }
