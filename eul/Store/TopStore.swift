@@ -15,7 +15,7 @@ import SystemKit
 // MARK: Instance
 
 class TopStore: ObservableObject {
-    private var memorySizeMB = System.physicalMemory() * 1000
+    private var memorySizeMB = System.physicalMemory() * 1024
     private var ramTask: Process?
     private var cpuTask: Process?
     private var cpuActiveCancellable: AnyCancellable?
@@ -48,32 +48,28 @@ class TopStore: ObservableObject {
 
         // MARK: Parsing command for RAM top processes
 
-        parseTerminalCommand(taskType: .ram, commandString: "top -l 0 -n 6 -stats pid,command,rsize -s \(refreshRate) -orsize") { separatorIndex, rows, titleRow in
-            if titleRow.contains("pid"), titleRow.contains("mem"), titleRow.contains("command") {
-                let runningApps = NSWorkspace.shared.runningApplications
-                let result: [RamUsage] = ((separatorIndex + 2)..<rows.count).compactMap { index in
-                    let row = rows[index].split(separator: " ").map { String($0) }
-                    guard row.count >= 2, let pid = Int(row[0]), let rawRamString = row.last, let ram = Double(rawRamString.filter("0123456789.".contains)), pid != 0 else {
-                        return nil
-                    }
+        parseTerminalCommand(taskType: .ram, commandString: "top -l 0 -n 6 -stats pid,command,rsize -s \(refreshRate) -orsize 2>/dev/null") { rows in
+            let parsed = TopProcessParser.parseRamRows(lines: rows, totalMemoryMB: self.memorySizeMB)
+            guard !parsed.isEmpty else {
+                return
+            }
 
-                    let usage = 100 * (ram / self.memorySizeMB)
-
-                    return RamUsage(
-                        pid: pid,
-                        command: Info.getProcessCommand(pid: pid)!,
-                        value: usage,
-                        usageAmount: ram,
-                        runningApp: runningApps.first(where: { $0.processIdentifier == pid })
-                    )
-                }
-                DispatchQueue.main.async { [self] in
-                    ramTopProcesses = result.count <= 5 ? result.dropLast(0) : result.dropLast(1)
-                    if !ramFirstLoaded {
-                        ramFirstLoaded = true
-                    } else if !ramDataAvailable {
-                        ramDataAvailable = true
-                    }
+            let runningApps = NSWorkspace.shared.runningApplications
+            let result: [RamUsage] = parsed.prefix(5).map { entry in
+                RamUsage(
+                    pid: entry.pid,
+                    command: Info.getProcessCommand(pid: entry.pid) ?? entry.command,
+                    value: entry.percentage,
+                    usageAmount: entry.megabytes,
+                    runningApp: runningApps.first(where: { $0.processIdentifier == entry.pid })
+                )
+            }
+            DispatchQueue.main.async { [self] in
+                ramTopProcesses = result
+                if !ramFirstLoaded {
+                    ramFirstLoaded = true
+                } else if !ramDataAvailable {
+                    ramDataAvailable = true
                 }
             }
         }
@@ -98,30 +94,29 @@ class TopStore: ObservableObject {
 
         // MARK: Parsing command for CPU top processes
 
-        parseTerminalCommand(taskType: .cpu, commandString: "top -l 0 -u -n 5 -stats pid,cpu,command -s \(refreshRate)") { separatorIndex, rows, titleRow in
-            if titleRow.contains("pid"), titleRow.contains("cpu"), titleRow.contains("command") {
-                let runningApps = NSWorkspace.shared.runningApplications
-                let result: [ProcessCpuUsage] = ((separatorIndex + 2)..<rows.count).compactMap { index in
-                    let row = rows[index].split(separator: " ").map { String($0) }
-                    guard row.count >= 3, let pid = Int(row[0]), let cpu = Double(row[1]), cpu >= 0.1 else {
-                        return nil
-                    }
-                    return ProcessCpuUsage(
-                        pid: pid,
-                        command: Info.getProcessCommand(pid: pid) ?? row[2],
-                        value: cpu,
-                        runningApp: runningApps.first(where: { $0.processIdentifier == pid })
-                    )
-                }
+        parseTerminalCommand(taskType: .cpu, commandString: "top -l 0 -u -n 5 -stats pid,cpu,command -s \(refreshRate) 2>/dev/null") { rows in
+            let parsed = TopProcessParser.parseCpuRows(lines: rows)
+            guard !parsed.isEmpty else {
+                return
+            }
 
-                Print("CPU top is updating")
-                DispatchQueue.main.async { [self] in
-                    cpuTopProcesses = result
-                    if !cpuFirstLoaded {
-                        cpuFirstLoaded = true
-                    } else if !cpuDataAvailable {
-                        cpuDataAvailable = true
-                    }
+            let runningApps = NSWorkspace.shared.runningApplications
+            let result: [ProcessCpuUsage] = parsed.map { entry in
+                ProcessCpuUsage(
+                    pid: entry.pid,
+                    command: Info.getProcessCommand(pid: entry.pid) ?? entry.command,
+                    value: entry.cpu,
+                    runningApp: runningApps.first(where: { $0.processIdentifier == entry.pid })
+                )
+            }
+
+            Print("CPU top is updating")
+            DispatchQueue.main.async { [self] in
+                cpuTopProcesses = result
+                if !cpuFirstLoaded {
+                    cpuFirstLoaded = true
+                } else if !cpuDataAvailable {
+                    cpuDataAvailable = true
                 }
             }
         }
@@ -159,18 +154,10 @@ class TopStore: ObservableObject {
 // MARK: Private Methods
 
 extension TopStore {
-    private func parseTerminalCommand(taskType: TaskType, commandString: String, completion: @escaping (Int, [String], String) -> Void) {
+    private func parseTerminalCommand(taskType: TaskType, commandString: String, completion: @escaping ([String]) -> Void) {
         let task = shellPipe(commandString) { string in
             let rows = string.split(separator: "\n", omittingEmptySubsequences: false).map { String($0) }
-
-            guard let separatorIndex = rows.firstIndex(of: "") else {
-                return
-            }
-
-            if rows.indices.contains(separatorIndex + 1) {
-                let titleRow = rows[separatorIndex + 1].lowercased()
-                completion(separatorIndex, rows, titleRow)
-            }
+            completion(rows)
         }
         switch taskType {
         case .cpu:
