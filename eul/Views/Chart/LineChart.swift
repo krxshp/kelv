@@ -6,7 +6,6 @@
 //  Copyright © 2020 Gao Sun. All rights reserved.
 //
 
-import SpriteKit
 import SwiftUI
 
 struct LineChart: View {
@@ -18,6 +17,7 @@ struct LineChart: View {
     var maximumPoint: Double = 100
     var minimumPoint: Double = 0
     var frame = CGSize(width: (AppDelegate.statusBarHeight - 4) * 1.75, height: AppDelegate.statusBarHeight - 4)
+    var color: Color = .text
 
     var stepX: CGFloat {
         guard maxPointCount > 1 else {
@@ -39,37 +39,25 @@ struct LineChart: View {
         points.filter(\.isFinite)
     }
 
-    // https://stackoverflow.com/a/63556358/12514940
+    // Catmull-Rom spline implementation (pure Swift) to avoid SpriteKit allocations.
     func path() -> Path {
-        let validPoints = finitePoints
-        guard validPoints.count > 1 else {
-            return Path()
-        }
-
-        let xPoints = (0..<validPoints.count).map { stepX * CGFloat($0) }
-        let yPoints = validPoints.map { getY($0) }
-        let sequence = SKKeyframeSequence(keyframeValues: yPoints, times: xPoints.map { NSNumber(floatLiteral: Double($0)) })
-        sequence.interpolationMode = .spline
-
-        let maxX = stepX * CGFloat(validPoints.count - 1)
-        let splinedValues = stride(
-            from: 0,
-            through: maxX,
-            by: 0.5
-        ).map { CGPoint(x: $0, y: max(LineChart.minimumLineHeight, sequence.sample(atTime: $0) as? CGFloat ?? 0)) }
-
-        guard let firstPoint = splinedValues.first else {
+        let sampled = CatmullRomSpline.samplePoints(
+            values: points,
+            frame: frame,
+            maxPointCount: maxPointCount,
+            minimumPoint: minimumPoint,
+            maximumPoint: maximumPoint,
+            minimumLineHeight: LineChart.minimumLineHeight
+        )
+        guard let first = sampled.first else {
             return Path()
         }
 
         var path = Path()
-
-        path.move(to: firstPoint)
-
-        splinedValues.dropFirst().forEach {
+        path.move(to: first)
+        sampled.dropFirst().forEach {
             path.addLine(to: $0)
         }
-
         return path
     }
 
@@ -92,9 +80,9 @@ struct LineChart: View {
         ZStack {
             Group {
                 closedPath()
-                    .fill(Color.text)
+                    .fill(color.opacity(0.5))
                 path()
-                    .stroke(Color.text, style: StrokeStyle(lineWidth: LineChart.minimumLineHeight, lineJoin: .round))
+                    .stroke(color, style: StrokeStyle(lineWidth: LineChart.minimumLineHeight, lineJoin: .round))
             }
             .rotationEffect(.degrees(180), anchor: .center)
             .rotation3DEffect(.degrees(180), axis: (x: 0, y: 1, z: 0))

@@ -7,7 +7,32 @@
 //
 
 import Foundation
+import SharedLibrary
+import SwiftUI
 import SwiftyJSON
+
+enum GraphColorOption: String, CaseIterable, Codable {
+    case monochrome
+    case red
+    case blue
+    case orange
+    case yellow
+
+    var preset: GraphColorPreset {
+        GraphColorPreset.resolve(rawValue: rawValue)
+    }
+
+    var color: Color {
+        guard let hex = preset.hex else {
+            return .text
+        }
+        return Color(hex: hex)
+    }
+
+    var label: String {
+        preset.label
+    }
+}
 
 struct EulComponentConfig: Codable {
     var component: EulComponent
@@ -15,6 +40,7 @@ struct EulComponentConfig: Codable {
     var showGraph: Bool = false
     var diskSelection: String = ""
     var networkPortSelection: String = ""
+    var graphColor: GraphColorOption = .monochrome
 
     var json: JSON {
         JSON([
@@ -23,6 +49,7 @@ struct EulComponentConfig: Codable {
             "showGraph": showGraph,
             "diskSelection": diskSelection,
             "networkPortSelection": networkPortSelection,
+            "graphColor": graphColor.rawValue,
         ])
     }
 }
@@ -49,6 +76,10 @@ extension EulComponentConfig {
 
         if let string = json["networkPortSelection"].string {
             networkPortSelection = string
+        }
+
+        if let string = json["graphColor"].string, let option = GraphColorOption(rawValue: string) {
+            graphColor = option
         }
     }
 }
