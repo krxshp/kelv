@@ -13,12 +13,11 @@ import Foundation
 func shellData(_ args: [String]) -> Data? {
     let task = Process()
     let pipe = Pipe()
-    let error = Pipe()
 
     Print("shell with", args)
 
     task.standardOutput = pipe
-    task.standardError = error
+    task.standardError = FileHandle.nullDevice
     task.executableURL = URL(fileURLWithPath: "/bin/bash")
     task.arguments = ["-c"] + args
 
@@ -30,6 +29,7 @@ func shellData(_ args: [String]) -> Data? {
         try task.run()
     } catch {
         print("⚠️ shell executed with error", error)
+        return nil
     }
 
     let data = pipe.fileHandleForReading.readDataToEndOfFile()
@@ -73,6 +73,7 @@ func shellPipe(_ args: String..., onData: ((String) -> Void)? = nil, didTerminat
     Print("shell pipe with", args)
 
     task.standardOutput = pipe
+    task.standardError = FileHandle.nullDevice
     task.executableURL = URL(fileURLWithPath: "/bin/bash")
     task.arguments = ["-c"] + args
 
@@ -96,6 +97,7 @@ func shellPipe(_ args: String..., onData: ((String) -> Void)? = nil, didTerminat
                 onData?(str)
             }
         } else {
+            outHandle.readabilityHandler = nil
             buffer.removeAll()
         }
     }

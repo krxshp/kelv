@@ -17,6 +17,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var isSleeping = false
     private var updateMethodCancellable: AnyCancellable?
     private var appearanceCancellable: AnyCancellable?
+    private var willSleepObserver: NSObjectProtocol?
+    private var didWakeObserver: NSObjectProtocol?
     private var smcWorkItem: DispatchWorkItem?
     private var networkWorkItem: DispatchWorkItem?
     private var updateWorkItem: DispatchWorkItem?
@@ -50,25 +52,26 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         wakeUp()
 
         let notificationCenter = NSWorkspace.shared.notificationCenter
-        notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: nil) { _ in
+        willSleepObserver = notificationCenter.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: nil) { [weak self] _ in
             print("😪 going to sleep")
-            self.sleep()
+            self?.sleep()
         }
-        notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: nil) { _ in
+        didWakeObserver = notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: nil) { [weak self] _ in
             print("🤩 woke up")
-            self.wakeUp()
+            self?.wakeUp()
         }
-        updateMethodCancellable = preferenceStore.$upgradeMethod.sink { _ in
+        updateMethodCancellable = preferenceStore.$upgradeMethod.sink { [weak self] _ in
             DispatchQueue.main.async {
-                self.checkUpdateRepeatedly()
+                self?.checkUpdateRepeatedly()
             }
         }
 
         // Disable in Catalina to avoid protential crash
         if #available(OSX 11, *) {
-            appearanceCancellable = preferenceStore.$appearanceMode.sink { mode in
+            appearanceCancellable = preferenceStore.$appearanceMode.sink { [weak self] mode in
                 DispatchQueue.main.async {
-                    self.window.appearance = mode.nsAppearance
+                    self?.window.appearance = mode.nsAppearance
+                    NSApp.appearance = mode.nsAppearance
                 }
             }
         }
@@ -89,16 +92,33 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func sleep() {
         isSleeping = true
+        cancelScheduledRefreshes()
+    }
+
+    func applicationWillTerminate(_: Notification) {
+        cancelScheduledRefreshes()
+        let notificationCenter = NSWorkspace.shared.notificationCenter
+        if let observer = willSleepObserver {
+            notificationCenter.removeObserver(observer)
+            willSleepObserver = nil
+        }
+        if let observer = didWakeObserver {
+            notificationCenter.removeObserver(observer)
+            didWakeObserver = nil
+        }
+        updateMethodCancellable?.cancel()
+        updateMethodCancellable = nil
+        appearanceCancellable?.cancel()
+        appearanceCancellable = nil
+    }
+
+    private func cancelScheduledRefreshes() {
         smcWorkItem?.cancel()
         smcWorkItem = nil
         networkWorkItem?.cancel()
         networkWorkItem = nil
         updateWorkItem?.cancel()
         updateWorkItem = nil
-    }
-
-    func applicationWillTerminate(_: Notification) {
-        // Insert code here to tear down your application
     }
 }
 
