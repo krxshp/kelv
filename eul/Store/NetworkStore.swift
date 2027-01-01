@@ -6,13 +6,15 @@
 //  Copyright © 2020 Gao Sun. All rights reserved.
 //
 
+import AppKit
 import Foundation
 import SharedLibrary
 import WidgetKit
 
 class NetworkStore: ObservableObject, Refreshable {
     private var networkUsageHasBeenSet = true
-    private var lastTimestamp: TimeInterval
+    private var speedCalculator = NetworkSpeedCalculator()
+    private var wakeObserver: NSObjectProtocol?
 
     @Published var networkUsage = Info.NetworkUsage(inBytes: 0, outBytes: 0)
     @Published var ports = [Info.NetworkPort]()
@@ -41,6 +43,12 @@ class NetworkStore: ObservableObject, Refreshable {
         return "\("network.port.auto".localized()) (\(currentActivePort.device))"
     }
 
+    func resetSampling() {
+        speedCalculator.reset()
+        inSpeedInByte = 0
+        outSpeedInByte = 0
+    }
+
     @objc func refresh() {
         guard networkUsageHasBeenSet else {
             return
@@ -48,22 +56,17 @@ class NetworkStore: ObservableObject, Refreshable {
 
         networkUsageHasBeenSet = false
 
-        Info.getNetworkUsage(forDevice: config.networkPortSelection.nilIfEmpty) { [self] current, ports, currentActivePort in
-            let time = Date().timeIntervalSince1970
+        Info.getNetworkUsage(forDevice: config.networkPortSelection.nilIfEmpty) { [self] current, ports, currentActivePort, device in
+            let timestamp = ProcessInfo.processInfo.systemUptime
+            let speeds = speedCalculator.sample(
+                device: device,
+                inBytes: current.inBytes,
+                outBytes: current.outBytes,
+                timestamp: timestamp
+            )
 
-            if networkUsage.inBytes > 0, current.inBytes >= networkUsage.inBytes {
-                inSpeedInByte = Double(current.inBytes - networkUsage.inBytes) / (time - lastTimestamp)
-            } else {
-                inSpeedInByte = 0
-            }
-
-            if networkUsage.outBytes > 0, current.outBytes >= networkUsage.outBytes {
-                outSpeedInByte = Double(current.outBytes - networkUsage.outBytes) / (time - lastTimestamp)
-            } else {
-                outSpeedInByte = 0
-            }
-
-            lastTimestamp = time
+            inSpeedInByte = speeds.inBytesPerSecond
+            outSpeedInByte = speeds.outBytesPerSecond
             networkUsage = current
             self.ports = ports
             self.currentActivePort = currentActivePort
@@ -80,7 +83,19 @@ class NetworkStore: ObservableObject, Refreshable {
     }
 
     init() {
-        lastTimestamp = Date().timeIntervalSince1970
         initObserver(for: .NetworkShouldRefresh)
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.resetSampling()
+        }
+    }
+
+    deinit {
+        if let observer = wakeObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+        }
     }
 }
