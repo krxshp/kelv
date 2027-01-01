@@ -19,18 +19,18 @@ struct FanView: View {
 
     var averageRpm: String {
         let speeds = fanStore.fans.compactMap { $0.currentSpeed }
+        guard !speeds.isEmpty else {
+            return "N/A"
+        }
         return "\(speeds.reduce(0) { $0 + $1 } / speeds.count) rpm"
     }
 
     var texts: [String] {
-        textStore.activeComponents.compactMap { component in
+        textStore.activeComponents.map { component in
             if component.isAverage {
                 return averageRpm
             }
-            guard let fan = fanStore.fans.first(where: { $0.id == component.id }) else {
-                return nil
-            }
-            return fan.currentSpeedString
+            return fanStore.fans.first(where: { $0.id == component.id })?.currentSpeedString ?? "N/A"
         }
     }
 

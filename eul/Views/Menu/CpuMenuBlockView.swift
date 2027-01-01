@@ -44,12 +44,8 @@ struct CpuMenuBlockView: View {
                             Spacer()
                             MiniSectionView(title: "15 min", value: cpuStore.loadAverage15MinString)
                         }
-                        cpuStore.temp.map { temp in
-                            Group {
-                                Spacer()
-                                MiniSectionView(title: "cpu.temperature", value: SmcControl.shared.formatTemp(temp))
-                            }
-                        }
+                        Spacer()
+                        MiniSectionView(title: "cpu.temperature", value: cpuStore.temp?.temperatureString ?? "N/A")
                     }
                 }
             }

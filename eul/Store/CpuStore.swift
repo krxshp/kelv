@@ -69,9 +69,7 @@ class CpuStore: ObservableObject, Refreshable {
     }
 
     private func getTemp() {
-        temp = (SmcControl.shared.cpuDieTemperature ?? 0) > 0
-            ? SmcControl.shared.cpuDieTemperature
-            : SmcControl.shared.cpuProximityTemperature
+        temp = SmcControl.shared.cpuDieTemperature ?? SmcControl.shared.cpuProximityTemperature
     }
 
     @objc func refresh() {
