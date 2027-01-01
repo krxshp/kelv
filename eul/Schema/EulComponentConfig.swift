@@ -18,24 +18,19 @@ enum GraphColorOption: String, CaseIterable, Codable {
     case orange
     case yellow
 
+    var preset: GraphColorPreset {
+        GraphColorPreset.resolve(rawValue: rawValue)
+    }
+
     var color: Color {
-        switch self {
-        case .monochrome: return .text
-        case .red: return .graphRed
-        case .blue: return .graphBlue
-        case .orange: return .graphOrange
-        case .yellow: return .graphYellow
+        guard let hex = preset.hex else {
+            return .text
         }
+        return Color(hex: hex)
     }
 
     var label: String {
-        switch self {
-        case .monochrome: return "Monochrome"
-        case .red: return "Red"
-        case .blue: return "Blue"
-        case .orange: return "Orange"
-        case .yellow: return "Yellow"
-        }
+        preset.label
     }
 }
 
