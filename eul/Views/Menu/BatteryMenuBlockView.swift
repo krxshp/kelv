@@ -38,7 +38,7 @@ struct BatteryMenuBlockView: View {
                 BatteryIconView(
                     size: 15,
                     isCharging: batteryStore.io.isCharging,
-                    charge: batteryStore.charge,
+                    charge: batteryStore.charge.zeroOrAbove,
                     acPowered: batteryStore.acPowered
                 )
                 Text(batteryStore.charge.percentageString)

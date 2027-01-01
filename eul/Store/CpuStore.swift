@@ -12,6 +12,8 @@ import SystemKit
 import WidgetKit
 
 class CpuStore: ObservableObject, Refreshable {
+    private var usageSampler = CPUUsageSampler()
+
     @Published var temp: Double?
     @Published var usageCPU: (system: Double, user: Double, idle: Double, nice: Double)?
     @Published var loadAverage: [Double]?
@@ -62,16 +64,15 @@ class CpuStore: ObservableObject, Refreshable {
     }
 
     private func getUsage() {
-        let usage = Info.system.usageCPU()
-        usageCPU = usage
+        usageCPU = usageSampler.sample()
         loadAverage = System.loadAverage()
-        usageHistory = (usageHistory + [usage.system + usage.user]).suffix(LineChart.defaultMaxPointCount)
+        if let usage = usage {
+            usageHistory = (usageHistory + [usage]).suffix(LineChart.defaultMaxPointCount)
+        }
     }
 
     private func getTemp() {
-        temp = (SmcControl.shared.cpuDieTemperature ?? 0) > 0
-            ? SmcControl.shared.cpuDieTemperature
-            : SmcControl.shared.cpuProximityTemperature
+        temp = SmcControl.shared.cpuDieTemperature ?? SmcControl.shared.cpuProximityTemperature
     }
 
     @objc func refresh() {

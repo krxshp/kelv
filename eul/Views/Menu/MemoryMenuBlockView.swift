@@ -43,12 +43,8 @@ struct MemoryMenuBlockView: View {
                 MiniSectionView(title: "memory.wired", value: memoryStore.wired.memoryString)
                 Spacer()
                 MiniSectionView(title: "memory.compressed", value: memoryStore.compressed.memoryString)
-                memoryStore.temp.map { temp in
-                    Group {
-                        Spacer()
-                        MiniSectionView(title: "memory.temp", value: SmcControl.shared.formatTemp(temp))
-                    }
-                }
+                Spacer()
+                MiniSectionView(title: "memory.temp", value: memoryStore.temp?.temperatureString ?? "N/A")
             }
             if preferenceStore.showRAMTopActivities {
                 SeparatorView()

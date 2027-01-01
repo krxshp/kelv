@@ -29,16 +29,14 @@ struct GpuMenuBlockView: View {
                         .secondaryDisplayText()
                         .lineLimit(1)
                     Spacer()
-                    if let statistic = gpuStore.getStatustic(for: gpu) {
+                    if let statistic = gpuStore.getStatistic(for: gpu) {
                         if let coreClock = statistic.coreClock {
                             MenuInfoView(label: "core", text: toGHzString(coreClock))
                         }
                         if let memoryClock = statistic.memoryClock {
                             MenuInfoView(label: "mem", text: toGHzString(memoryClock))
                         }
-                        if let temperature = statistic.temperature {
-                            MenuInfoView(text: temperature.temperatureString)
-                        }
+                        MenuInfoView(label: "cpu.temperature".localized(), text: statistic.temperature?.temperatureString ?? "N/A")
                         MenuInfoView(text: "\(statistic.usagePercentage)%")
                     } else {
                         MenuInfoView(text: "N/A")

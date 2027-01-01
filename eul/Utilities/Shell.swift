@@ -13,12 +13,11 @@ import Foundation
 func shellData(_ args: [String]) -> Data? {
     let task = Process()
     let pipe = Pipe()
-    let error = Pipe()
 
     Print("shell with", args)
 
     task.standardOutput = pipe
-    task.standardError = error
+    task.standardError = FileHandle.nullDevice
     task.executableURL = URL(fileURLWithPath: "/bin/bash")
     task.arguments = ["-c"] + args
 
@@ -30,6 +29,7 @@ func shellData(_ args: [String]) -> Data? {
         try task.run()
     } catch {
         print("⚠️ shell executed with error", error)
+        return nil
     }
 
     let data = pipe.fileHandleForReading.readDataToEndOfFile()
@@ -63,6 +63,8 @@ func shellAsync(_ args: String..., onFinish: @escaping (String?) -> Void) {
     }
 }
 
+private let shellPipeQueue = DispatchQueue(label: "eul.shellPipe", qos: .utility, attributes: .concurrent)
+
 @discardableResult
 func shellPipe(_ args: String..., onData: ((String) -> Void)? = nil, didTerminate: (() -> Void)? = nil) -> Process {
     let task = Process()
@@ -71,6 +73,7 @@ func shellPipe(_ args: String..., onData: ((String) -> Void)? = nil, didTerminat
     Print("shell pipe with", args)
 
     task.standardOutput = pipe
+    task.standardError = FileHandle.nullDevice
     task.executableURL = URL(fileURLWithPath: "/bin/bash")
     task.arguments = ["-c"] + args
 
@@ -80,6 +83,8 @@ func shellPipe(_ args: String..., onData: ((String) -> Void)? = nil, didTerminat
 
     var buffer = Data()
     let outHandle = pipe.fileHandleForReading
+    // Use readabilityHandler only: combining it with waitForDataInBackgroundAndNotify
+    // creates a duplicate read mechanism that causes CPU spinning on macOS 12+.
     outHandle.readabilityHandler = { _ in
         let data = outHandle.availableData
 
@@ -91,19 +96,19 @@ func shellPipe(_ args: String..., onData: ((String) -> Void)? = nil, didTerminat
                 buffer.removeAll()
                 onData?(str)
             }
-            outHandle.waitForDataInBackgroundAndNotify()
         } else {
+            outHandle.readabilityHandler = nil
             buffer.removeAll()
         }
     }
-    outHandle.waitForDataInBackgroundAndNotify()
 
     task.terminationHandler = { _ in
+        outHandle.readabilityHandler = nil
         try? outHandle.close()
         didTerminate?()
     }
 
-    DispatchQueue(label: "shellPipe-\(UUID().uuidString)", qos: .background, attributes: .concurrent).async {
+    shellPipeQueue.async {
         Print("good to launch")
         do {
             try task.run()

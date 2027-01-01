@@ -26,14 +26,14 @@ class PreferenceStore: ObservableObject {
     }
 
     private let userDefaultsKey = "preference"
-    private let repo = "gao-sun/eul"
+    private let repo = UpdateFeedConfig.repository
     private var cancellable: AnyCancellable?
     var repoURL: URL? {
-        URL(string: "https://github.com/\(repo)")
+        UpdateFeedConfig.repoURL
     }
 
     var latestReleaseURL: URL? {
-        URL(string: "https://github.com/\(repo)/releases/latest")
+        UpdateFeedConfig.latestReleaseURL
     }
 
     var version: String? {
@@ -62,7 +62,7 @@ class PreferenceStore: ObservableObject {
     @Published var showNetworkTopActivities = false
     @Published var cpuMenuDisplay: Preference.CpuMenuDisplay = .usagePercentage
     @Published var checkStatusItemVisibility = true
-    @Published var upgradeMethod = UpgradeMethod.showInStatusBar
+    @Published var upgradeMethod = UpgradeMethod.none
     @Published var isUpdateAvailable: Bool? = false
     @Published var checkUpdateFailed = true
     @Published var appearanceMode = Preference.appearance.auto
@@ -104,7 +104,7 @@ class PreferenceStore: ObservableObject {
         checkUpdateFailed = false
 
         let session = URLSession.shared
-        let url = URL(string: "https://api.github.com/repos/\(repo)/releases/latest")
+        let url = UpdateFeedConfig.latestReleaseAPIURL
 
         if let url = url {
             let task = session.dataTask(with: url) { data, _, error in
@@ -117,7 +117,7 @@ class PreferenceStore: ObservableObject {
                     {
                         self.isUpdateAvailable = true
 
-                        if self.upgradeMethod == .autoUpdate {
+                        if UpdateFeedConfig.autoUpdateEnabled, self.upgradeMethod == .autoUpdate {
                             AutoUpdate.run()
                         }
                     } else {
@@ -179,7 +179,7 @@ class PreferenceStore: ObservableObject {
                     appearanceMode = value
                 }
                 if let raw = data["upgradeMethod"].string, let value = UpgradeMethod(rawValue: raw) {
-                    upgradeMethod = value
+                    upgradeMethod = (!UpdateFeedConfig.autoUpdateEnabled && value == .autoUpdate) ? .none : value
                 }
             } catch {
                 print("Unable to get preference data from user defaults")
