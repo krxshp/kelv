@@ -15,6 +15,9 @@ enum AutoUpdate {
     static let zipUrl = fileManager.temporaryDirectory.appendingPathComponent("eul.app.zip")
 
     static func run() {
+        guard UpdateFeedConfig.autoUpdateEnabled else {
+            return
+        }
         downloadLatest {
             if $0 {
                 unzip {
@@ -45,18 +48,13 @@ enum AutoUpdate {
                             options.arguments = arguments
 
                             Print("trying to run self update with arguments", tempSelfUpdateUrl, arguments)
-                            do {
-                                try NSWorkspace.shared.open(
-                                    tempSelfUpdateUrl,
-                                    options: .default,
-                                    configuration: [.arguments: arguments]
-                                )
-                            } catch {
-                                print("error when opening self update", error)
-                                return
+                            NSWorkspace.shared.openApplication(at: tempSelfUpdateUrl, configuration: options) { _, error in
+                                if let error = error {
+                                    print("error when opening self update", error)
+                                    return
+                                }
+                                Print("started self update app")
                             }
-
-                            Print("started self update app")
                         }
                     }
                 }
@@ -65,7 +63,7 @@ enum AutoUpdate {
     }
 
     static func downloadLatest(completion: @escaping (Bool) -> Void) {
-        guard let url = URL(string: "https://github.com/gao-sun/eul/releases/latest/download/eul.app.zip") else {
+        guard UpdateFeedConfig.autoUpdateEnabled, let url = UpdateFeedConfig.latestReleaseURL else {
             completion(false)
             return
         }

@@ -23,15 +23,21 @@ struct DisplayDevice: Codable {
     var deviceType: String?
     var model: String?
     var vendor: String?
+    var cores: String?
 
     enum CodingKeys: String, CodingKey {
         case deviceId = "spdisplays_device-id"
         case deviceType = "sppci_device_type"
         case model = "sppci_model"
         case vendor = "spdisplays_vendor"
+        case cores = "sppci_cores"
     }
 
     var isGPU: Bool {
         deviceType == "spdisplays_gpu"
+    }
+
+    var resolvedDeviceId: String? {
+        deviceId ?? model
     }
 }

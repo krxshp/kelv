@@ -32,11 +32,11 @@ class NetworkTopStore: ObservableObject {
         let runningApp: NSRunningApplication?
     }
 
+    private let queue = DispatchQueue(label: "kelv.networkTop", qos: .utility)
+    private var isSampling = false
+    private var parser = NetworkTopParser()
     private var timer: Timer?
     private var activeCancellable: AnyCancellable?
-    private var lastTimestamp: TimeInterval = Date().timeIntervalSince1970
-    private var lastInBytes: [Int: Double] = [:]
-    private var lastOutBytes: [Int: Double] = [:]
     @ObservedObject var preferenceStore = SharedStore.preference
     @Published var processes: [ProcessNetworkUsage] = []
 
@@ -52,86 +52,63 @@ class NetworkTopStore: ObservableObject {
     }
 
     private func run() {
-        guard let string = shell("nettop -L 1 -P -x -J bytes_in,bytes_out") else {
-            print("unable to fetch network activity, please make sure nettop is available")
+        guard !isSampling else {
             return
         }
+        isSampling = true
 
-        let rows = string.split(separator: "\n").map { String($0) }
-        let headers = rows[0]
-            .split(separator: ",", omittingEmptySubsequences: false)
-            .map { String($0.lowercased()) }
-        let processIndex = 0
+        queue.async { [weak self] in
+            guard let self = self else {
+                return
+            }
 
-        guard
-            let inBytesIndex = headers.firstIndex(of: "bytes_in"),
-            let outBytesIndex = headers.firstIndex(of: "bytes_out")
-        else {
-            return
+            defer {
+                DispatchQueue.main.async {
+                    self.isSampling = false
+                }
+            }
+
+            guard let string = shell("nettop -L 1 -P -x -J bytes_in,bytes_out") else {
+                print("unable to fetch network activity, please make sure nettop is available")
+                return
+            }
+
+            let timestamp = ProcessInfo.processInfo.systemUptime
+            let entries = self.parser.parse(csv: string, timestamp: timestamp)
+            let resolved: [(entry: NetworkTopEntry, command: String)] = entries.prefix(5).map { entry in
+                let command = Info.getProcessCommand(pid: entry.pid) ?? entry.processName
+                return (entry: entry, command: command)
+            }
+
+            Print("network top is updating")
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self, self.timer != nil else {
+                    return
+                }
+                let runningApps = NSWorkspace.shared.runningApplications
+                self.processes = resolved.map { item in
+                    ProcessNetworkUsage(
+                        pid: item.entry.pid,
+                        command: item.command,
+                        value: NetworkSpeed(
+                            inSpeedInByte: item.entry.inBytesPerSecond,
+                            outSpeedInByte: item.entry.outBytesPerSecond
+                        ),
+                        runningApp: runningApps.first(where: { $0.processIdentifier == item.entry.pid })
+                    )
+                }
+            }
         }
-
-        let runningApps = NSWorkspace.shared.runningApplications
-        let time = Date().timeIntervalSince1970
-        let timeElapsed = time - lastTimestamp
-        lastTimestamp = time
-
-        Print("network top is updating")
-        processes = rows.dropFirst().compactMap { row in
-            let cols = row.split(separator: ",").map { String($0) }
-
-            guard
-                cols.indices.contains(processIndex),
-                cols.indices.contains(inBytesIndex),
-                cols.indices.contains(outBytesIndex)
-            else {
-                return nil
-            }
-
-            let processCol = cols[processIndex]
-            let splitted = processCol.split(separator: ".").map { String($0) }
-
-            guard
-                let last = splitted.last,
-                let pid = Int(last),
-                let inBytes = Double(cols[inBytesIndex]),
-                let outBytes = Double(cols[outBytesIndex])
-            else {
-                return nil
-            }
-
-            let lastIn = lastInBytes[pid]
-            let lastOut = lastOutBytes[pid]
-
-            lastInBytes[pid] = inBytes
-            lastOutBytes[pid] = outBytes
-
-            if lastIn == nil, lastOut == nil {
-                return nil
-            }
-
-            let speed = NetworkSpeed(
-                inSpeedInByte: lastIn.map { $0 > inBytes ? 0 : (inBytes - $0) / timeElapsed } ?? 0,
-                outSpeedInByte: lastOut.map { $0 > outBytes ? 0 : (outBytes - $0) / timeElapsed } ?? 0
-            )
-
-            guard speed.totalSpeedInByte >= 100 else {
-                return nil
-            }
-
-            return ProcessNetworkUsage(
-                pid: pid,
-                command: Info.getProcessCommand(pid: pid) ?? splitted[0],
-                value: speed,
-                runningApp: runningApps.first(where: { $0.processIdentifier == pid })
-            )
-        }
-        .sorted(by: { $0.value.totalSpeedInByte > $1.value.totalSpeedInByte })
     }
 
     func update(shouldStart: Bool) {
         guard shouldStart else {
             timer?.invalidate()
             timer = nil
+            processes = []
+            queue.async { [weak self] in
+                self?.parser.reset()
+            }
             return
         }
 
@@ -140,13 +117,13 @@ class NetworkTopStore: ObservableObject {
             return
         }
 
-        lastInBytes.removeAll()
-        lastOutBytes.removeAll()
-        lastTimestamp = Date().timeIntervalSince1970
         processes = []
+        queue.async { [weak self] in
+            self?.parser.reset()
+        }
 
-        let timer = Timer.scheduledTimer(withTimeInterval: Double(interval), repeats: true) { _ in
-            self.run()
+        let timer = Timer.scheduledTimer(withTimeInterval: Double(interval), repeats: true) { [weak self] _ in
+            self?.run()
         }
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer

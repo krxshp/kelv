@@ -60,5 +60,5 @@ After 20 seconds of CPU load:
 
 - CPU display falls back to `TfC0` only when `CPU_0_DIE` is missing. GPU keys stay unmapped.
 - HID event reads stay out of the app.
-- Unavailable sensors still store `0` on a failed refresh. That remains #13.
+- Failed temperature reads are unavailable. The menu and status bar display `N/A` for missing readings (#13).
 - One load run on one M4 Pro is not a general Apple Silicon map.

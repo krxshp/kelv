@@ -40,7 +40,16 @@ class SmcControl: Refreshable {
     }
 
     func formatTemp(_ value: Double) -> String {
-        String(format: "%.0f°\(tempUnit == .celius ? "C" : "F")", value)
+        let suffix: String
+        switch tempUnit {
+        case .celius:
+            suffix = "C"
+        case .fahrenheit:
+            suffix = "F"
+        case .kelvin:
+            suffix = "K"
+        }
+        return String(format: "%.0f°\(suffix)", value)
     }
 
     init() {
@@ -72,9 +81,10 @@ class SmcControl: Refreshable {
     @objc func refresh() {
         for sensor in sensors {
             do {
-                sensor.temp = try SMCKit.temperature(sensor.sensor.code, unit: tempUnit)
+                let temperature = try SMCKit.temperature(sensor.sensor.code, unit: tempUnit)
+                sensor.temp = temperature.isFinite ? temperature : nil
             } catch {
-                sensor.temp = 0
+                sensor.temp = nil
                 print("error while getting temperature", error)
             }
         }
@@ -108,8 +118,8 @@ extension Fan: JSONCodabble {
         guard
             let id = json["id"].int,
             let name = json["name"].string,
-            let minSpeed = json["id"].int,
-            let maxSpeed = json["id"].int
+            let minSpeed = json["minSpeed"].int,
+            let maxSpeed = json["maxSpeed"].int
         else {
             return nil
         }

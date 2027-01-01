@@ -21,71 +21,73 @@
 
 ## About
 
-Kelv (short for Kelvin) keeps your Mac's vital signs one click away in the menu bar. It continues [eul](https://github.com/gao-sun/eul), the SwiftUI system monitor created by [gao-sun](https://github.com/gao-sun) and its contributors, with the goal of making it reliable on current versions of macOS and Apple Silicon.
+Kelv (short for Kelvin) keeps your Mac's vital signs one click away in the menu bar. It continues [eul](https://github.com/gao-sun/eul), the SwiftUI system monitor created by [gao-sun](https://github.com/gao-sun) and its contributors, with a focus on current macOS releases and Apple Silicon reliability.
 
-Kelv is in **early development**. The current code is the starting point inherited from eul, and compatibility with recent macOS versions has not yet been verified. The banner above is an illustration.
+Kelv is in active development. Core telemetry, SMC layout, CPU/GPU/memory/battery/disk/network/Bluetooth sampling, `SMAppService` launch at login, and updater safety fixes are merged and covered by unit tests. Signed releases, GUI runtime validation, widgets, and full Kelv branding are still in progress. The banner above is an illustration.
 
 ## Features
 
-These capabilities come from the original eul codebase. Each one will be checked against current macOS as development continues.
-
-| Area | What to monitor |
+| Area | Current status |
 | --- | --- |
-| **CPU** | Processor activity and recent history |
-| **Memory** | Memory usage |
-| **GPU and sensors** | Temperature and hardware sensor readings on supported Macs |
-| **Battery** | Battery status and Bluetooth device battery levels |
-| **Network and disk** | Network activity and storage usage |
-| **Widgets** | CPU, memory, battery and network widgets |
-| **Appearance** | Light and Dark Mode, with multiple interface languages |
+| **CPU** | Elapsed host-tick sampling with rollover handling, explicit `N/A` states, and `TfC0` CPU temperature fallback when Intel die keys are missing |
+| **Memory** | Activity Monitor style categories (`app`, `wired`, `compressed`, `cached`) with physical total and memory pressure level |
+| **GPU and sensors** | 80-byte arm64 SMC layout with `flt` fallback; Apple Silicon `AGXAccelerator` GPU utilization matching (GPU temperature stays unmapped until verified) |
+| **Battery** | Direct IOKit `AppleSmartBattery` reader supporting nested Apple Silicon `BatteryData`, signed power watts, and desktop Mac safety |
+| **Disk and network** | Root APFS volume with Finder purgeable-inclusive free capacity; 64-bit `NET_RT_IFLIST2` sysctl network counters and off-main-thread `nettop` |
+| **Bluetooth** | Off-main-thread `system_profiler` battery parsing with 30-second TTL cache (GATT-only BLE batteries are not exposed by `system_profiler`) |
+| **Launch and updates** | `SMAppService` launch at login on macOS 13+; inherited `gao-sun/eul` auto-updater disabled |
+| **Widgets and UI** | CPU, memory, battery, and network WidgetKit extensions (compile cleanly; signed runtime checks still pending) |
 
-The aim is a compact, unified panel that is easy to read and uses few resources itself. Any performance comparison will be published only after measuring it.
+The aim is a compact, unified panel that is easy to read and uses few resources itself. Any performance comparison will be published only after measurement.
 
 ## Install and build
 
-There is no Kelv release yet. You can build the current source with Xcode:
+There is no Kelv release yet. You can build and run the headless test suite with Xcode:
 
 ```bash
 git clone https://github.com/krxshp/kelv.git
 cd kelv
 xcodebuild -list -project eul.xcodeproj
 xcodebuild -project eul.xcodeproj -scheme eul \
-  -configuration Debug -derivedDataPath /tmp/kelv-build \
-  -jobs 4 CODE_SIGNING_ALLOWED=NO build
+  -configuration Debug -destination 'platform=macOS,arch=arm64' \
+  -derivedDataPath /tmp/kelv-build -jobs 4 \
+  -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
 ```
 
-The Xcode project, target and executable still use the original `eul` name. An unsigned build compiles the app and widgets. Widget loading, some sensor features and signed distribution still need a later check. The project deployment target is macOS 12.0. Kelv's supported versions will be documented after runtime behavior is verified. See [docs/BUILD.md](docs/BUILD.md) for the current unsigned Xcode build.
+The Xcode project, target, and executable still use the original `eul` name until branding work lands. An unsigned build compiles the app, widgets, and runs the 47 hostless unit tests in `KelvTests`. Widget loading, live menu bar UI, some hardware sensors, and signed distribution still require signed or off-device verification. The deployment target is macOS 12.0. See [docs/BUILD.md](docs/BUILD.md) for build notes.
 
-Signed releases and a Homebrew cask are planned after the first stable version. If you just need the original app, use [eul's releases](https://github.com/gao-sun/eul/releases).
+Signed releases and a Homebrew cask are planned after the first stable version. If you want the original archived-era app release, see [eul's releases](https://github.com/gao-sun/eul/releases).
 
 ## Project layout
 
 | Path | Contents |
 | --- | --- |
-| `eul/` | Main application and menu bar interface |
-| `SharedLibrary/` | Shared telemetry and data |
+| `eul/` | Main application, stores, utilities, and menu bar interface |
+| `SharedLibrary/` | Shared telemetry helpers, formatting, and widget entry models |
+| `Tests/` | Hostless XCTest suite (`KelvTests`) |
 | `CpuWidget/`, `MemoryWidget/`, `BatteryWidget/`, `NetworkWidget/` | WidgetKit extensions |
-| `SelfUpdate/` | Inherited update component |
+| `SelfUpdate/` | Inherited update helper (disabled until signed Kelv releases exist) |
 | `Resource/` | Assets and localizations |
+| `docs/` | Development plan, build notes, sensor probes, and upstream audits |
 | `eul.xcodeproj/` | Xcode project |
 
 ## Roadmap
 
 Follow progress in [Issues](https://github.com/krxshp/kelv/issues) and [Milestones](https://github.com/krxshp/kelv/milestones).
 
-- [ ] **Baseline:** record the upstream revision, audit licenses and capture a reproducible build.
-- [ ] **Compatibility:** build with current Xcode and restore accurate readings on Apple Silicon.
-- [ ] **Stability:** fix leaks, bound history buffers and handle sleep, wake and display changes.
-- [ ] **Interface:** refine the unified panel, add configurable modules and refresh rates, and introduce Kelv branding.
-- [ ] **First release:** measure resource usage, verify widgets and publish a signed build.
-- [ ] **Later:** adaptive polling, local history summaries and optional diagnostic exports.
+- [x] **Baseline:** record the upstream revision, audit licenses, and capture a reproducible build.
+- [ ] **Compatibility:** core macOS 12+ and Apple Silicon telemetry fixes merged and unit-tested; CI workflow update and GPU SMC key mapping remain open.
+- [ ] **Stability:** shell EOF/stderr hardening, cancellable timers, `SMAppService`, and `TopStore` parsing merged; memory growth soak tests and display-change checks remain open.
+- [ ] **Interface:** inherited updater disabled; unified panel polish, Kelv bundle ID, and branding remain open.
+- [ ] **First release:** measure resource usage, verify widgets on a signed build, and publish a signed release.
+- [ ] **Later:** adaptive polling, local history summaries, and optional diagnostic exports.
 
 ## Contributing
 
-Bug reports, compatibility findings, translations and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, and [open an issue](https://github.com/krxshp/kelv/issues/new/choose) to report a problem or suggest an improvement.
+Bug reports, compatibility findings, translations, and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, and [open an issue](https://github.com/krxshp/kelv/issues/new/choose) to report a problem or suggest an improvement.
 
 ## Credits and license
 
-Kelv is based on **[eul](https://github.com/gao-sun/eul)** by **[gao-sun](https://github.com/gao-sun)**. Thank you to the original author and all [eul contributors](https://github.com/gao-sun/eul/graphs/contributors), including everyone listed in the [original README](docs/UPSTREAM-README.md).
+Kelv is based on **[eul](https://github.com/gao-sun/eul)** by **[gao-sun](https://github.com/gao-sun)**. Thank you to the original author and all [eul contributors](https://github.com/gao-sun/eul/graphs/contributors), as well as the upstream pull request contributors whose fixes are being integrated with preserved commit authorship.
 
-Kelv is an independent continuation and is not affiliated with or endorsed by the original author. It is available under the original **MIT License** (Copyright (c) 2020 gao-sun). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Kelv is an independent continuation and is not affiliated with or endorsed by the original author. It is distributed under the **MIT License** (Copyright (c) 2020 gao-sun, Copyright (c) 2026 Krish Patel). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

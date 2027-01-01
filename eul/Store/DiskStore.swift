@@ -26,29 +26,37 @@ class DiskStore: ObservableObject, Refreshable {
         guard config.diskSelection != "" else {
             return nil
         }
-        return list?.disks.filter { $0.name == config.diskSelection }.first
+        return list?.disks.first(where: { $0.name == config.diskSelection })
+    }
+
+    var effectiveDisk: DiskList.Disk? {
+        selectedDisk ?? list?.disks.first(where: { $0.isRoot }) ?? list?.disks.first
     }
 
     var ceilingBytes: UInt64? {
-        selectedDisk?.size ?? list?.disks.reduce(0) { $0 + $1.size }
+        effectiveDisk?.size
     }
 
     var freeBytes: UInt64? {
-        selectedDisk?.freeSize ?? list?.disks.reduce(0) { $0 + $1.freeSize }
+        effectiveDisk?.freeSize
     }
 
     var usageString: String {
         guard let ceiling = ceilingBytes, let free = freeBytes else {
             return "N/A"
         }
-        return ByteUnit(ceiling - free, kilo: 1000).readable
+        return ByteUnit(DiskUsageCalculator.usedBytes(size: ceiling, freeSize: free), kilo: 1000).readable
     }
 
     var usagePercentageString: String {
-        guard let ceiling = ceilingBytes, let free = freeBytes else {
+        guard
+            let ceiling = ceilingBytes,
+            let free = freeBytes,
+            let ratio = DiskUsageCalculator.usageRatio(size: ceiling, freeSize: free)
+        else {
             return "N/A"
         }
-        return (Double(ceiling - free) / Double(ceiling)).percentageString
+        return ratio.percentageString
     }
 
     var freeString: String {
@@ -73,32 +81,15 @@ class DiskStore: ObservableObject, Refreshable {
             return
         }
 
-        guard let volumes = (try? FileManager.default.contentsOfDirectory(atPath: DiskList.volumesPath)) else {
-            list = nil
-            return
-        }
-
-        list = DiskList(disks: volumes.compactMap {
-            if $0.starts(with: ".") || $0.contains("com.apple") { return nil }
-
-            let path = DiskList.pathForName($0)
-            let url = URL(fileURLWithPath: path)
-
-            guard
-                let attributes = try? FileManager.default.attributesOfFileSystem(forPath: path),
-                let size = attributes[FileAttributeKey.systemSize] as? UInt64,
-                let freeSize = attributes[FileAttributeKey.systemFreeSize] as? UInt64
-            else {
-                return nil
-            }
-
-            let isEjectable = !((try? url.resourceValues(forKeys: [.volumeIsInternalKey]))?.volumeIsInternal ?? false)
-
-            return DiskList.Disk(
-                name: $0,
-                size: size,
-                freeSize: freeSize,
-                isEjectable: isEjectable
+        let volumes = DiskUsageCalculator.readMountedVolumes()
+        list = volumes.isEmpty ? nil : DiskList(disks: volumes.map {
+            DiskList.Disk(
+                name: $0.name,
+                path: $0.path,
+                size: $0.size,
+                freeSize: $0.freeSize,
+                isEjectable: $0.isEjectable,
+                isRoot: $0.isRoot
             )
         })
     }

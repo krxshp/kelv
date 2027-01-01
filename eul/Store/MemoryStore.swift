@@ -8,7 +8,6 @@
 
 import Foundation
 import SharedLibrary
-import SystemKit
 import WidgetKit
 
 class MemoryStore: ObservableObject, Refreshable {
@@ -19,6 +18,8 @@ class MemoryStore: ObservableObject, Refreshable {
     @Published var compressed: Double = 0
     @Published var appMemory: Double = 0
     @Published var cachedFiles: Double = 0
+    @Published var physicalTotal: Double = 0
+    @Published var pressureLevel: MemoryPressureLevel = .unknown
     @Published var temp: Double?
     @Published var usageHistory: [Double] = []
 
@@ -27,27 +28,36 @@ class MemoryStore: ObservableObject, Refreshable {
     }
 
     var usedPercentage: Double {
-        used / total * 100
+        guard total > 0, total.isFinite, used.isFinite else {
+            return 0
+        }
+        return min(max(used / total * 100, 0), 100)
     }
 
     var usedPercentageString: String {
-        (used / total).percentageString
+        guard total > 0, total.isFinite, used.isFinite else {
+            return "N/A"
+        }
+        return (used / total).percentageString
     }
 
     var total: Double {
-        free + inactive + active + wired + compressed
+        physicalTotal > 0 ? physicalTotal : (free + inactive + active + wired + compressed)
     }
 
     var allFree: Double {
-        total - used
+        max(total - used, 0)
     }
 
     var allFreePercentage: Double {
-        allFree / total * 100
+        guard total > 0, total.isFinite else {
+            return 0
+        }
+        return allFree / total * 100
     }
 
     var freeString: String {
-        (total - used).memoryString
+        allFree.memoryString
     }
 
     var usedString: String {
@@ -55,9 +65,24 @@ class MemoryStore: ObservableObject, Refreshable {
     }
 
     @objc func refresh() {
-        (free, active, inactive, wired, compressed, appMemory, cachedFiles) = System.memoryUsage()
         temp = SmcControl.shared.memoryProximityTemperature
-        usageHistory = (usageHistory + [usedPercentage]).suffix(LineChart.defaultMaxPointCount)
+        guard let snapshot = MemoryUsageSampler.sample() else {
+            return
+        }
+
+        free = snapshot.free
+        active = snapshot.active
+        inactive = snapshot.inactive
+        wired = snapshot.wired
+        compressed = snapshot.compressed
+        appMemory = snapshot.appMemory
+        cachedFiles = snapshot.cachedFiles
+        physicalTotal = snapshot.total
+        pressureLevel = snapshot.pressureLevel
+
+        if let percentage = snapshot.usedPercentage, percentage.isFinite {
+            usageHistory = (usageHistory + [percentage]).suffix(LineChart.defaultMaxPointCount)
+        }
         writeToContainer()
     }
 

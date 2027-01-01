@@ -8,12 +8,9 @@
 
 import Foundation
 import SharedLibrary
-import SystemKit
 import WidgetKit
 
 class BatteryStore: ObservableObject, Refreshable {
-    private var battery = Battery()
-
     var io = Info.Battery()
 
     @Published var isValid = true
@@ -26,34 +23,43 @@ class BatteryStore: ObservableObject, Refreshable {
     @Published var designCapacity = 0
     @Published var cycleCount = 0
     @Published var timeRemaining = "∞"
+    @Published var chargePercent: Double?
+    @Published var powerWatts: Double?
 
     var charge: Double {
-        io.currentCharge
+        isValid ? (chargePercent ?? io.currentCharge) : .nan
     }
 
     var health: Double {
-        Double(maxCapacity) / Double(designCapacity)
+        guard isValid, designCapacity > 0, maxCapacity > 0 else {
+            return .nan
+        }
+        return min(Double(maxCapacity) / Double(designCapacity), 1.0)
     }
 
     @objc func refresh() {
         io = Info.Battery()
 
-        guard battery.open() == kIOReturnSuccess else {
+        guard let snapshot = BatteryReader.read() else {
             isValid = false
+            timeRemaining = "N/A"
+            chargePercent = nil
+            powerWatts = nil
             return
         }
 
         isValid = true
 
-        acPowered = battery.isACPowered()
-        charged = battery.isCharged()
-        charging = battery.isCharging()
-        capacity = battery.currentCapacity()
-        maxCapacity = battery.maxCapactiy()
-        designCapacity = battery.designCapacity()
-        cycleCount = battery.cycleCount()
-        timeRemaining = io.powerSource == .battery ? battery.timeRemainingFormatted() : "∞"
-        _ = battery.close()
+        acPowered = snapshot.acPowered
+        charged = snapshot.isCharged
+        charging = snapshot.isCharging
+        capacity = snapshot.currentCapacityMah
+        maxCapacity = snapshot.maxCapacityMah
+        designCapacity = snapshot.designCapacityMah
+        cycleCount = snapshot.cycleCount
+        timeRemaining = snapshot.timeRemainingFormatted
+        chargePercent = snapshot.chargePercent
+        powerWatts = snapshot.powerWatts
         writeToContainer()
     }
 

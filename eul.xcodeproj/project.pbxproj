@@ -7,6 +7,41 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		EB2246D66A62B9D680F20801 /* CPUUsageSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20804 /* CPUUsageSampler.swift */; };
+		EB2246D66A62B9D680F20802 /* CPUUsageSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20804 /* CPUUsageSampler.swift */; };
+		EB2246D66A62B9D680F20803 /* CPUUsageSamplerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20805 /* CPUUsageSamplerTests.swift */; };
+		EB2246D66A62B9D680F20901 /* GPUStatsParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20904 /* GPUStatsParser.swift */; };
+		EB2246D66A62B9D680F20902 /* GPUStatsParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20904 /* GPUStatsParser.swift */; };
+		EB2246D66A62B9D680F20903 /* GPUStatsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20905 /* GPUStatsTests.swift */; };
+		EB2246D66A62B9D680F20A01 /* MemoryUsageSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20A04 /* MemoryUsageSampler.swift */; };
+		EB2246D66A62B9D680F20A02 /* MemoryUsageSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20A04 /* MemoryUsageSampler.swift */; };
+		EB2246D66A62B9D680F20A03 /* MemoryUsageSamplerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20A05 /* MemoryUsageSamplerTests.swift */; };
+		EB2246D66A62B9D680F20A06 /* Double.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C05F2C725120517004A0F72 /* Double.swift */; };
+		EB2246D66A62B9D680F20B01 /* BatteryReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20B04 /* BatteryReader.swift */; };
+		EB2246D66A62B9D680F20B02 /* BatteryReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20B04 /* BatteryReader.swift */; };
+		EB2246D66A62B9D680F20B03 /* BatteryReaderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20B05 /* BatteryReaderTests.swift */; };
+		EB2246D66A62B9D680F20C01 /* DiskUsageCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20C04 /* DiskUsageCalculator.swift */; };
+		EB2246D66A62B9D680F20C02 /* DiskUsageCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20C04 /* DiskUsageCalculator.swift */; };
+		EB2246D66A62B9D680F20C03 /* DiskUsageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20C05 /* DiskUsageTests.swift */; };
+		EB2246D66A62B9D680F20C06 /* String.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C7DB6D224E0350700133B06 /* String.swift */; };
+		EB2246D66A62B9D680F20D01 /* NetworkSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20D04 /* NetworkSampler.swift */; };
+		EB2246D66A62B9D680F20D02 /* NetworkSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20D04 /* NetworkSampler.swift */; };
+		EB2246D66A62B9D680F20D03 /* NetworkSamplerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20D05 /* NetworkSamplerTests.swift */; };
+		EB2246D66A62B9D680F20E01 /* BluetoothParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20E04 /* BluetoothParser.swift */; };
+		EB2246D66A62B9D680F20E02 /* BluetoothParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20E04 /* BluetoothParser.swift */; };
+		EB2246D66A62B9D680F20E03 /* BluetoothParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20E05 /* BluetoothParserTests.swift */; };
+		EB2246D66A62B9D680F20F01 /* TopProcessParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20F04 /* TopProcessParser.swift */; };
+		EB2246D66A62B9D680F20F02 /* TopProcessParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20F04 /* TopProcessParser.swift */; };
+		EB2246D66A62B9D680F20F03 /* TopProcessParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F20F05 /* TopProcessParserTests.swift */; };
+		EB2246D66A62B9D680F21001 /* Print.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C831368253DCF1F00914BB0 /* Print.swift */; };
+		EB2246D66A62B9D680F21002 /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C7DB6CE24E02F0600133B06 /* Shell.swift */; };
+		EB2246D66A62B9D680F21003 /* ShellAndTimerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21005 /* ShellAndTimerTests.swift */; };
+		EB2246D66A62B9D680F21101 /* LaunchAtLoginStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21104 /* LaunchAtLoginStatus.swift */; };
+		EB2246D66A62B9D680F21102 /* LaunchAtLoginStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21104 /* LaunchAtLoginStatus.swift */; };
+		EB2246D66A62B9D680F21103 /* LaunchAtLoginTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21105 /* LaunchAtLoginTests.swift */; };
+		EB2246D66A62B9D680F21201 /* UpdateFeedConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21204 /* UpdateFeedConfig.swift */; };
+		EB2246D66A62B9D680F21202 /* UpdateFeedConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21204 /* UpdateFeedConfig.swift */; };
+		EB2246D66A62B9D680F21203 /* UpdateFeedConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21205 /* UpdateFeedConfigTests.swift */; };
 		62F2125925BBF5B700642EE8 /* TopStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62F2125825BBF5B700642EE8 /* TopStore.swift */; };
 		6C02715F25BD40EA006C54E6 /* SystemProfiler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C02715E25BD40EA006C54E6 /* SystemProfiler.swift */; };
 		6C02716325BD55C4006C54E6 /* String.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C02716225BD55C4006C54E6 /* String.swift */; };
@@ -14,7 +49,6 @@
 		6C02716925BD5719006C54E6 /* GpuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C02716825BD5719006C54E6 /* GpuView.swift */; };
 		6C02716C25BD6491006C54E6 /* GpuTextComponent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C02716B25BD6491006C54E6 /* GpuTextComponent.swift */; };
 		6C02718525C0717C006C54E6 /* Usage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C02718425C0717C006C54E6 /* Usage.swift */; };
-		6C07E8A825167DBF00F728F9 /* LaunchAtLogin in Frameworks */ = {isa = PBXBuildFile; productRef = 6C07E8A725167DBF00F728F9 /* LaunchAtLogin */; };
 		6C15933F257241DB00FDE7EA /* Collection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C15933E257241DB00FDE7EA /* Collection.swift */; };
 		6C16BEEC2552EC9700CCF5B7 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 6C58053F250CC6B8007F467A /* Localizable.strings */; };
 		6C16BF0C2552F21C00CCF5B7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6C5F8542249FACE200CF0EF8 /* Assets.xcassets */; };
@@ -348,6 +382,28 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		EB2246D66A62B9D680F20804 /* CPUUsageSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPUUsageSampler.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20805 /* CPUUsageSamplerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPUUsageSamplerTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20904 /* GPUStatsParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPUStatsParser.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20905 /* GPUStatsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GPUStatsTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20A04 /* MemoryUsageSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryUsageSampler.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20A05 /* MemoryUsageSamplerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryUsageSamplerTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20B04 /* BatteryReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryReader.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20B05 /* BatteryReaderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryReaderTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20C04 /* DiskUsageCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskUsageCalculator.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20C05 /* DiskUsageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiskUsageTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20D04 /* NetworkSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkSampler.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20D05 /* NetworkSamplerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkSamplerTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20E04 /* BluetoothParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothParser.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20E05 /* BluetoothParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothParserTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20F04 /* TopProcessParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopProcessParser.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20F05 /* TopProcessParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopProcessParserTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F21005 /* ShellAndTimerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellAndTimerTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F21104 /* LaunchAtLoginStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginStatus.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F21105 /* LaunchAtLoginTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F21204 /* UpdateFeedConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateFeedConfig.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F21205 /* UpdateFeedConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateFeedConfigTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F20806 /* KelvTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KelvTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		07580066265EA20F00D8ACB6 /* my */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = my; path = my.lproj/Localizable.strings; sourceTree = "<group>"; };
 		153727D22659346C006D94B3 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		62F2125825BBF5B700642EE8 /* TopStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopStore.swift; sourceTree = "<group>"; };
@@ -566,7 +622,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				6CE7969325166916008BEB2B /* SwiftyJSON in Frameworks */,
-				6C07E8A825167DBF00F728F9 /* LaunchAtLogin in Frameworks */,
 				6C2688F52556762B00FB7306 /* SharedLibrary.framework in Frameworks */,
 				6CF28D0925168B8200EBE9CB /* SystemKit in Frameworks */,
 				6C86924C251665A50009A784 /* Localize_Swift in Frameworks */,
@@ -606,6 +661,24 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		EB2246D66A62B9D680F20807 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				EB2246D66A62B9D680F20805 /* CPUUsageSamplerTests.swift */,
+				EB2246D66A62B9D680F20905 /* GPUStatsTests.swift */,
+				EB2246D66A62B9D680F20A05 /* MemoryUsageSamplerTests.swift */,
+				EB2246D66A62B9D680F20B05 /* BatteryReaderTests.swift */,
+				EB2246D66A62B9D680F20C05 /* DiskUsageTests.swift */,
+				EB2246D66A62B9D680F20D05 /* NetworkSamplerTests.swift */,
+				EB2246D66A62B9D680F20E05 /* BluetoothParserTests.swift */,
+				EB2246D66A62B9D680F20F05 /* TopProcessParserTests.swift */,
+				EB2246D66A62B9D680F21005 /* ShellAndTimerTests.swift */,
+				EB2246D66A62B9D680F21105 /* LaunchAtLoginTests.swift */,
+				EB2246D66A62B9D680F21205 /* UpdateFeedConfigTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
 		6C16BEEB2552EC5800CCF5B7 /* Resource */ = {
 			isa = PBXGroup;
 			children = (
@@ -764,6 +837,7 @@
 				6C7CF47125569B8100CEC263 /* BatteryWidget */,
 				6C5DAD012556B2FE005F67C3 /* NetworkWidget */,
 				6C7E1EFE2552EB2600287D08 /* Frameworks */,
+				EB2246D66A62B9D680F20807 /* Tests */,
 				6C5F853C249FACE000CF0EF8 /* Products */,
 				6C9667D9250E3D6F00E51ABB /* .swiftformat */,
 			);
@@ -779,6 +853,7 @@
 				6C7CF46E25569B8100CEC263 /* BatteryWidgetExtension.appex */,
 				6C5DACFE2556B2FE005F67C3 /* NetworkWidgetExtension.appex */,
 				6CDEF06C25D69E8100B4C913 /* SelfUpdate.app */,
+				EB2246D66A62B9D680F20806 /* KelvTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -817,6 +892,16 @@
 		6C5F855924A5D9A500CF0EF8 /* Utilities */ = {
 			isa = PBXGroup;
 			children = (
+				EB2246D66A62B9D680F20804 /* CPUUsageSampler.swift */,
+				EB2246D66A62B9D680F20904 /* GPUStatsParser.swift */,
+				EB2246D66A62B9D680F20A04 /* MemoryUsageSampler.swift */,
+				EB2246D66A62B9D680F20B04 /* BatteryReader.swift */,
+				EB2246D66A62B9D680F20C04 /* DiskUsageCalculator.swift */,
+				EB2246D66A62B9D680F20D04 /* NetworkSampler.swift */,
+				EB2246D66A62B9D680F20E04 /* BluetoothParser.swift */,
+				EB2246D66A62B9D680F20F04 /* TopProcessParser.swift */,
+				EB2246D66A62B9D680F21104 /* LaunchAtLoginStatus.swift */,
+				EB2246D66A62B9D680F21204 /* UpdateFeedConfig.swift */,
 				6C1FA3FD24A7118000CA7F71 /* Info.swift */,
 				6C7DB6CE24E02F0600133B06 /* Shell.swift */,
 				6CAEED6424A62DF800C39597 /* SMC.swift */,
@@ -1012,6 +1097,19 @@
 /* End PBXHeadersBuildPhase section */
 
 /* Begin PBXNativeTarget section */
+		EB2246D66A62B9D680F20808 /* KelvTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EB2246D66A62B9D680F2080A /* Build configuration list for PBXNativeTarget "KelvTests" */;
+			buildPhases = (
+				EB2246D66A62B9D680F20809 /* Sources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = KelvTests;
+			productName = KelvTests;
+			productReference = EB2246D66A62B9D680F20806 /* KelvTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		6C2688ED2556762B00FB7306 /* SharedLibrary */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 6C2688F92556762B00FB7306 /* Build configuration list for PBXNativeTarget "SharedLibrary" */;
@@ -1086,7 +1184,6 @@
 				6C5F8539249FACE000CF0EF8 /* Resources */,
 				6C4E880F24A6547000766E15 /* CopyFiles */,
 				6CC6D7A4250E2810000B03D4 /* Embed Frameworks */,
-				6CC0798D250CEE96000D7DAC /* Copy LaunchAtLogin helper */,
 				6C7E1F102552EB2700287D08 /* Embed App Extensions */,
 			);
 			buildRules = (
@@ -1103,7 +1200,6 @@
 			packageProductDependencies = (
 				6C86924B251665A50009A784 /* Localize_Swift */,
 				6CE7969225166916008BEB2B /* SwiftyJSON */,
-				6C07E8A725167DBF00F728F9 /* LaunchAtLogin */,
 				6CF28D0825168B8200EBE9CB /* SystemKit */,
 			);
 			productName = eul;
@@ -1238,7 +1334,6 @@
 			packageReferences = (
 				6C86924A251665A50009A784 /* XCRemoteSwiftPackageReference "Localize-Swift" */,
 				6CE7969125166916008BEB2B /* XCRemoteSwiftPackageReference "SwiftyJSON" */,
-				6C07E8A625167DBF00F728F9 /* XCRemoteSwiftPackageReference "LaunchAtLogin" */,
 				6CF28D0725168B8200EBE9CB /* XCRemoteSwiftPackageReference "SystemKit" */,
 			);
 			productRefGroup = 6C5F853C249FACE000CF0EF8 /* Products */;
@@ -1252,6 +1347,7 @@
 				6C7CF46D25569B8100CEC263 /* BatteryWidgetExtension */,
 				6C5DACFD2556B2FE005F67C3 /* NetworkWidgetExtension */,
 				6CDEF06B25D69E8100B4C913 /* SelfUpdate */,
+				EB2246D66A62B9D680F20808 /* KelvTests */,
 			);
 		};
 /* End PBXProject section */
@@ -1347,27 +1443,41 @@
 			shellPath = /bin/sh;
 			shellScript = "cd BuildTools\n#swift package update #Uncomment this line temporarily to update the version used to the latest matching your BuildTools/Package.swift file\nSDKROOT=$(xcrun --sdk macosx --show-sdk-path) swift run -c release swiftformat \"$SRCROOT\"\n";
 		};
-		6CC0798D250CEE96000D7DAC /* Copy LaunchAtLogin helper */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Copy LaunchAtLogin helper";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${BUILT_PRODUCTS_DIR}/LaunchAtLogin_LaunchAtLogin.bundle/Contents/Resources/copy-helper-swiftpm.sh\"\n";
-		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		EB2246D66A62B9D680F20809 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EB2246D66A62B9D680F20802 /* CPUUsageSampler.swift in Sources */,
+				EB2246D66A62B9D680F20803 /* CPUUsageSamplerTests.swift in Sources */,
+				EB2246D66A62B9D680F20902 /* GPUStatsParser.swift in Sources */,
+				EB2246D66A62B9D680F20903 /* GPUStatsTests.swift in Sources */,
+				EB2246D66A62B9D680F20A02 /* MemoryUsageSampler.swift in Sources */,
+				EB2246D66A62B9D680F20A03 /* MemoryUsageSamplerTests.swift in Sources */,
+				EB2246D66A62B9D680F20A06 /* Double.swift in Sources */,
+				EB2246D66A62B9D680F20B02 /* BatteryReader.swift in Sources */,
+				EB2246D66A62B9D680F20B03 /* BatteryReaderTests.swift in Sources */,
+				EB2246D66A62B9D680F20C02 /* DiskUsageCalculator.swift in Sources */,
+				EB2246D66A62B9D680F20C03 /* DiskUsageTests.swift in Sources */,
+				EB2246D66A62B9D680F20C06 /* String.swift in Sources */,
+				EB2246D66A62B9D680F20D02 /* NetworkSampler.swift in Sources */,
+				EB2246D66A62B9D680F20D03 /* NetworkSamplerTests.swift in Sources */,
+				EB2246D66A62B9D680F20E02 /* BluetoothParser.swift in Sources */,
+				EB2246D66A62B9D680F20E03 /* BluetoothParserTests.swift in Sources */,
+				EB2246D66A62B9D680F20F02 /* TopProcessParser.swift in Sources */,
+				EB2246D66A62B9D680F20F03 /* TopProcessParserTests.swift in Sources */,
+				EB2246D66A62B9D680F21001 /* Print.swift in Sources */,
+				EB2246D66A62B9D680F21002 /* Shell.swift in Sources */,
+				EB2246D66A62B9D680F21003 /* ShellAndTimerTests.swift in Sources */,
+				EB2246D66A62B9D680F21102 /* LaunchAtLoginStatus.swift in Sources */,
+				EB2246D66A62B9D680F21103 /* LaunchAtLoginTests.swift in Sources */,
+				EB2246D66A62B9D680F21202 /* UpdateFeedConfig.swift in Sources */,
+				EB2246D66A62B9D680F21203 /* UpdateFeedConfigTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		6C2688EA2556762B00FB7306 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1465,6 +1575,16 @@
 				6C33CECD25177CE300345977 /* CpuMenuBlockView.swift in Sources */,
 				6CF28D0D251758EE00EBE9CB /* StatusBarView.swift in Sources */,
 				6C1FA3FA24A70E6700CA7F71 /* CpuStore.swift in Sources */,
+				EB2246D66A62B9D680F20801 /* CPUUsageSampler.swift in Sources */,
+				EB2246D66A62B9D680F20901 /* GPUStatsParser.swift in Sources */,
+				EB2246D66A62B9D680F20A01 /* MemoryUsageSampler.swift in Sources */,
+				EB2246D66A62B9D680F20B01 /* BatteryReader.swift in Sources */,
+				EB2246D66A62B9D680F20C01 /* DiskUsageCalculator.swift in Sources */,
+				EB2246D66A62B9D680F20D01 /* NetworkSampler.swift in Sources */,
+				EB2246D66A62B9D680F20E01 /* BluetoothParser.swift in Sources */,
+				EB2246D66A62B9D680F20F01 /* TopProcessParser.swift in Sources */,
+				EB2246D66A62B9D680F21101 /* LaunchAtLoginStatus.swift in Sources */,
+				EB2246D66A62B9D680F21201 /* UpdateFeedConfig.swift in Sources */,
 				6C19253F256FEBE5006B0D73 /* LocalizedStringConvertible.swift in Sources */,
 				6C19253B256FE4ED006B0D73 /* CpuTextComponent.swift in Sources */,
 				6CDE6C7624F10C8000463114 /* StatusBarManager.swift in Sources */,
@@ -1652,6 +1772,26 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		EB2246D66A62B9D680F2080B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.krxshp.kelv.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		EB2246D66A62B9D680F2080C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.krxshp.kelv.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 		6C2688F72556762B00FB7306 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -2151,6 +2291,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		EB2246D66A62B9D680F2080A /* Build configuration list for PBXNativeTarget "KelvTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EB2246D66A62B9D680F2080B /* Debug */,
+				EB2246D66A62B9D680F2080C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		6C2688F92556762B00FB7306 /* Build configuration list for PBXNativeTarget "SharedLibrary" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -2226,14 +2375,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		6C07E8A625167DBF00F728F9 /* XCRemoteSwiftPackageReference "LaunchAtLogin" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sindresorhus/LaunchAtLogin";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 4.0.0;
-			};
-		};
 		6C86924A251665A50009A784 /* XCRemoteSwiftPackageReference "Localize-Swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/marmelroy/Localize-Swift";
@@ -2261,11 +2402,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		6C07E8A725167DBF00F728F9 /* LaunchAtLogin */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 6C07E8A625167DBF00F728F9 /* XCRemoteSwiftPackageReference "LaunchAtLogin" */;
-			productName = LaunchAtLogin;
-		};
 		6C5DAD1F2556B42C005F67C3 /* Localize_Swift */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 6C86924A251665A50009A784 /* XCRemoteSwiftPackageReference "Localize-Swift" */;
