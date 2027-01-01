@@ -6,7 +6,6 @@
 //  Copyright © 2020 Gao Sun. All rights reserved.
 //
 
-import SpriteKit
 import SwiftUI
 
 struct LineChart: View {
@@ -39,35 +38,58 @@ struct LineChart: View {
         points.filter(\.isFinite)
     }
 
-    // https://stackoverflow.com/a/63556358/12514940
+    // Catmull-Rom spline implementation (pure Swift) to avoid SpriteKit allocations.
     func path() -> Path {
         let validPoints = finitePoints
-        guard validPoints.count > 1 else {
+        let n = validPoints.count
+        guard n > 1 else {
             return Path()
         }
 
-        let xPoints = (0..<validPoints.count).map { stepX * CGFloat($0) }
         let yPoints = validPoints.map { getY($0) }
-        let sequence = SKKeyframeSequence(keyframeValues: yPoints, times: xPoints.map { NSNumber(floatLiteral: Double($0)) })
-        sequence.interpolationMode = .spline
-
-        let maxX = stepX * CGFloat(validPoints.count - 1)
-        let splinedValues = stride(
-            from: 0,
-            through: maxX,
-            by: 0.5
-        ).map { CGPoint(x: $0, y: max(LineChart.minimumLineHeight, sequence.sample(atTime: $0) as? CGFloat ?? 0)) }
-
-        guard let firstPoint = splinedValues.first else {
-            return Path()
-        }
+        let maxX = stepX * CGFloat(n - 1)
+        let sampleStep: CGFloat = 1.0
 
         var path = Path()
+        var didMove = false
 
-        path.move(to: firstPoint)
+        func catmullRom(_ p0: CGFloat, _ p1: CGFloat, _ p2: CGFloat, _ p3: CGFloat, _ t: CGFloat) -> CGFloat {
+            let t2 = t * t
+            let t3 = t2 * t
+            return 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3)
+        }
 
-        splinedValues.dropFirst().forEach {
-            path.addLine(to: $0)
+        for i in 0..<(n - 1) {
+            let x1 = stepX * CGFloat(i)
+            let x2 = stepX * CGFloat(i + 1)
+            let segLen = x2 - x1
+
+            let p0 = i - 1 >= 0 ? yPoints[i - 1] : yPoints[i]
+            let p1 = yPoints[i]
+            let p2 = yPoints[i + 1]
+            let p3 = i + 2 < n ? yPoints[i + 2] : yPoints[i + 1]
+
+            let samples = max(1, Int(ceil(segLen / sampleStep)))
+            for s in 0..<samples {
+                let t = CGFloat(s) / CGFloat(samples)
+                let rawY = catmullRom(p0, p1, p2, p3, t)
+                let y = min(max(LineChart.minimumLineHeight, rawY), frame.height)
+                let pt = CGPoint(x: x1 + t * segLen, y: y)
+                if !didMove {
+                    path.move(to: pt)
+                    didMove = true
+                } else {
+                    path.addLine(to: pt)
+                }
+            }
+        }
+
+        let lastY = min(max(LineChart.minimumLineHeight, yPoints.last ?? 0), frame.height)
+        let last = CGPoint(x: maxX, y: lastY)
+        if !didMove {
+            path.move(to: last)
+        } else {
+            path.addLine(to: last)
         }
 
         return path
