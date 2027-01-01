@@ -11,10 +11,9 @@ import SharedLibrary
 
 class TemperatureData {
     let sensor: TemperatureSensor
-    var temp: Double
+    var temp: Double?
 
-    init(sensor: TemperatureSensor, temp: Double = 0) {
+    init(sensor: TemperatureSensor) {
         self.sensor = sensor
-        self.temp = temp
     }
 }

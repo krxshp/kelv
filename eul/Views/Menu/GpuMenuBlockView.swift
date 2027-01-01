@@ -36,9 +36,7 @@ struct GpuMenuBlockView: View {
                         if let memoryClock = statistic.memoryClock {
                             MenuInfoView(label: "mem", text: toGHzString(memoryClock))
                         }
-                        if let temperature = statistic.temperature {
-                            MenuInfoView(text: temperature.temperatureString)
-                        }
+                        MenuInfoView(label: "cpu.temperature".localized(), text: statistic.temperature?.temperatureString ?? "N/A")
                         MenuInfoView(text: "\(statistic.usagePercentage)%")
                     } else {
                         MenuInfoView(text: "N/A")

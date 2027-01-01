@@ -29,8 +29,8 @@ struct CpuWidgetEntryView: View {
                         .resizable()
                         .frame(width: 12, height: 12)
                     Spacer()
-                    if let temp = entry.temp {
-                        Text(temp.formatTemp(unit: preferenceEntry.temperatureUnit))
+                    if entry.isValid {
+                        Text(entry.temp?.formatTemp(unit: preferenceEntry.temperatureUnit) ?? "N/A")
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundColor(.secondary)
                     }

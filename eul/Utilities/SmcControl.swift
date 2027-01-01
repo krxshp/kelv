@@ -72,9 +72,10 @@ class SmcControl: Refreshable {
     @objc func refresh() {
         for sensor in sensors {
             do {
-                sensor.temp = try SMCKit.temperature(sensor.sensor.code, unit: tempUnit)
+                let temperature = try SMCKit.temperature(sensor.sensor.code, unit: tempUnit)
+                sensor.temp = temperature.isFinite ? temperature : nil
             } catch {
-                sensor.temp = 0
+                sensor.temp = nil
                 print("error while getting temperature", error)
             }
         }
