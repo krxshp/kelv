@@ -49,6 +49,10 @@
 		EB2246D66A62B9D680F21501 /* GraphColorPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21504 /* GraphColorPalette.swift */; };
 		EB2246D66A62B9D680F21502 /* GraphColorPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21504 /* GraphColorPalette.swift */; };
 		EB2246D66A62B9D680F21503 /* GraphColorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21505 /* GraphColorTests.swift */; };
+		EB2246D66A62B9D680F21601 /* SmcStruct.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C68E083255664F500595F83 /* SmcStruct.swift */; };
+		EB2246D66A62B9D680F21602 /* SharedEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C739CC025544D7200B30B0D /* SharedEntry.swift */; };
+		EB2246D66A62B9D680F21603 /* PreferenceEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C68E07F2556643700595F83 /* PreferenceEntry.swift */; };
+		EB2246D66A62B9D680F21604 /* WidgetAppearanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2246D66A62B9D680F21605 /* WidgetAppearanceTests.swift */; };
 		62F2125925BBF5B700642EE8 /* TopStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62F2125825BBF5B700642EE8 /* TopStore.swift */; };
 		6C02715F25BD40EA006C54E6 /* SystemProfiler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C02715E25BD40EA006C54E6 /* SystemProfiler.swift */; };
 		6C02716325BD55C4006C54E6 /* String.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C02716225BD55C4006C54E6 /* String.swift */; };
@@ -415,6 +419,7 @@
 		EB2246D66A62B9D680F21405 /* CatmullRomSplineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatmullRomSplineTests.swift; sourceTree = "<group>"; };
 		EB2246D66A62B9D680F21504 /* GraphColorPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphColorPalette.swift; sourceTree = "<group>"; };
 		EB2246D66A62B9D680F21505 /* GraphColorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraphColorTests.swift; sourceTree = "<group>"; };
+		EB2246D66A62B9D680F21605 /* WidgetAppearanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetAppearanceTests.swift; sourceTree = "<group>"; };
 		EB2246D66A62B9D680F20806 /* KelvTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KelvTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		07580066265EA20F00D8ACB6 /* my */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = my; path = my.lproj/Localizable.strings; sourceTree = "<group>"; };
 		111EFBAA28EA02BD0097EA24 /* fa */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fa; path = fa.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -691,6 +696,7 @@
 				EB2246D66A62B9D680F21302 /* LocalizationTests.swift */,
 				EB2246D66A62B9D680F21405 /* CatmullRomSplineTests.swift */,
 				EB2246D66A62B9D680F21505 /* GraphColorTests.swift */,
+				EB2246D66A62B9D680F21605 /* WidgetAppearanceTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -1499,6 +1505,10 @@
 				EB2246D66A62B9D680F21403 /* CatmullRomSplineTests.swift in Sources */,
 				EB2246D66A62B9D680F21502 /* GraphColorPalette.swift in Sources */,
 				EB2246D66A62B9D680F21503 /* GraphColorTests.swift in Sources */,
+				EB2246D66A62B9D680F21601 /* SmcStruct.swift in Sources */,
+				EB2246D66A62B9D680F21602 /* SharedEntry.swift in Sources */,
+				EB2246D66A62B9D680F21603 /* PreferenceEntry.swift in Sources */,
+				EB2246D66A62B9D680F21604 /* WidgetAppearanceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
