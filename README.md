@@ -84,7 +84,7 @@ Follow progress in [Issues](https://github.com/krxshp/kelv/issues) and [Mileston
 
 ## Contributing
 
-Bug reports, compatibility findings, translations, and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, and [open an issue](https://github.com/krxshp/kelv/issues/new/choose) to report a problem or suggest an improvement.
+Bug reports, compatibility findings, translations, and pull requests are welcome. If you had an unmerged `eul` PR or want a good place to start, check out the pinned [Bring your eul PR to Kelv / ways to contribute](https://github.com/krxshp/kelv/issues/72) issue and read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow (`dev -> beta -> main`). You can also [open a new issue](https://github.com/krxshp/kelv/issues/new/choose) to report a problem or suggest an improvement.
 
 ## Credits and license
 
