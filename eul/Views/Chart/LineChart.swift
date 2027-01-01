@@ -40,58 +40,23 @@ struct LineChart: View {
 
     // Catmull-Rom spline implementation (pure Swift) to avoid SpriteKit allocations.
     func path() -> Path {
-        let validPoints = finitePoints
-        let n = validPoints.count
-        guard n > 1 else {
+        let sampled = CatmullRomSpline.samplePoints(
+            values: points,
+            frame: frame,
+            maxPointCount: maxPointCount,
+            minimumPoint: minimumPoint,
+            maximumPoint: maximumPoint,
+            minimumLineHeight: LineChart.minimumLineHeight
+        )
+        guard let first = sampled.first else {
             return Path()
         }
 
-        let yPoints = validPoints.map { getY($0) }
-        let maxX = stepX * CGFloat(n - 1)
-        let sampleStep: CGFloat = 1.0
-
         var path = Path()
-        var didMove = false
-
-        func catmullRom(_ p0: CGFloat, _ p1: CGFloat, _ p2: CGFloat, _ p3: CGFloat, _ t: CGFloat) -> CGFloat {
-            let t2 = t * t
-            let t3 = t2 * t
-            return 0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3)
+        path.move(to: first)
+        sampled.dropFirst().forEach {
+            path.addLine(to: $0)
         }
-
-        for i in 0..<(n - 1) {
-            let x1 = stepX * CGFloat(i)
-            let x2 = stepX * CGFloat(i + 1)
-            let segLen = x2 - x1
-
-            let p0 = i - 1 >= 0 ? yPoints[i - 1] : yPoints[i]
-            let p1 = yPoints[i]
-            let p2 = yPoints[i + 1]
-            let p3 = i + 2 < n ? yPoints[i + 2] : yPoints[i + 1]
-
-            let samples = max(1, Int(ceil(segLen / sampleStep)))
-            for s in 0..<samples {
-                let t = CGFloat(s) / CGFloat(samples)
-                let rawY = catmullRom(p0, p1, p2, p3, t)
-                let y = min(max(LineChart.minimumLineHeight, rawY), frame.height)
-                let pt = CGPoint(x: x1 + t * segLen, y: y)
-                if !didMove {
-                    path.move(to: pt)
-                    didMove = true
-                } else {
-                    path.addLine(to: pt)
-                }
-            }
-        }
-
-        let lastY = min(max(LineChart.minimumLineHeight, yPoints.last ?? 0), frame.height)
-        let last = CGPoint(x: maxX, y: lastY)
-        if !didMove {
-            path.move(to: last)
-        } else {
-            path.addLine(to: last)
-        }
-
         return path
     }
 
