@@ -19,6 +19,17 @@ public struct PreferenceEntry: SharedEntry {
     public var temperatureUnit = TemperatureUnit.celius
     public var appearanceMode = "auto"
 
+    private enum CodingKeys: String, CodingKey {
+        case temperatureUnit
+        case appearanceMode
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        temperatureUnit = try container.decodeIfPresent(TemperatureUnit.self, forKey: .temperatureUnit) ?? .celius
+        appearanceMode = try container.decodeIfPresent(String.self, forKey: .appearanceMode) ?? "auto"
+    }
+
     public var colorScheme: SwiftUI.ColorScheme? {
         switch appearanceMode {
         case "dark": return .dark
