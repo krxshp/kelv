@@ -14,10 +14,11 @@ public extension Double {
     }
 
     var memoryString: String {
-        if isNaN || isInfinite {
+        guard isFinite else {
             return "N/A"
         }
-        return self < 1.0 ? String(Int(self * 1000.0)) + " MB" : String(format: "%.2f", self) + " GB"
+        let clamped = max(self, 0)
+        return clamped < 1.0 ? String(Int(clamped * 1024.0)) + " MB" : String(format: "%.2f", clamped) + " GB"
     }
 
     func toFixed(_ decimal: Int) -> String {
@@ -25,6 +26,6 @@ public extension Double {
     }
 
     var zeroOrAbove: Double {
-        isNaN || isLess(than: 0) ? 0 : self
+        !isFinite || isLess(than: 0) ? 0 : self
     }
 }
