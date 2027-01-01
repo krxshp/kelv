@@ -9,7 +9,6 @@
 import Foundation
 import IOKit.ps
 import SharedLibrary
-import SystemKit
 
 extension BatteryEntry.BatteryCondition {
     var description: String {
@@ -204,8 +203,6 @@ enum Info {
             }
         }
     }
-
-    static var system = System()
 
     static func getProcessCommand(pid: Int) -> String? {
         shell("ps -p \(pid) -o comm=")?.trimmingCharacters(in: .newlines)
